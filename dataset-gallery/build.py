@@ -10,10 +10,14 @@ from pathlib import Path
 from string import Template
 from urllib.parse import quote, urlsplit
 
+import numpy as np
+from PIL import Image
+
 TEMPLATE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEMPLATE_DIR.parent))
 
-from pattern_processing.pattern_to_png import convert_txt_to_png
+from pattern_processing.pattern_to_png import COLOR_PALETTE, apply_color_palette, convert_txt_to_png
+from pattern_processing.utils import read_txt_to_matrix
 
 
 def read_csv(path):
@@ -47,21 +51,63 @@ def read_comparisons(dataset, chart_names):
     return comparisons
 
 
-def comparison_preview(name, preview, comparison, previews):
+def difference_preview(original, reference, offset, path):
+    """Compare binary cells where the original and reference overlap."""
+    scan = np.asarray(read_txt_to_matrix(original))
+    target = np.asarray(read_txt_to_matrix(reference))
+    if not all(matrix.ndim == 2 and np.isin(matrix, (0, 1)).all() for matrix in (scan, target)):
+        raise ValueError(f"{original.stem}: differences require two binary grids")
+
+    dy, dx = offset
+    top, left = max(0, -dy), max(0, -dx)
+    bottom = min(scan.shape[0], target.shape[0] - dy)
+    right = min(scan.shape[1], target.shape[1] - dx)
+    if bottom <= top or right <= left:
+        raise ValueError(f"{original.stem}: comparison offset has no overlapping cells")
+
+    scan_cells = scan[top:bottom, left:right]
+    target_cells = target[top + dy:bottom + dy, left + dx:right + dx]
+    extra = (scan_cells == 1) & (target_cells == 0)
+    missed = (scan_cells == 0) & (target_cells == 1)
+    display = np.full(scan.shape, 4, dtype=np.uint8)
+    display[top:bottom, left:right] = np.where(extra, 2, np.where(missed, 3, scan_cells))
+    palette = [*COLOR_PALETTE[:2], (225, 47, 79, 255), (12, 142, 145, 255), (176, 177, 190, 255)]
+    path.parent.mkdir(exist_ok=True)
+    Image.fromarray(apply_color_palette(display, palette)).save(path)
+    return int(extra.sum()), int(missed.sum())
+
+
+def comparison_preview(original, preview, comparison, previews):
+    name = original.stem
     row, grid = comparison
     scan_url = escape(row["scan_url"], quote=True)
     reference_url = escape(row["reference_url"], quote=True)
     reference = ""
+    legend = ""
     if grid is not None:
         filename = f"{name}.png"
         convert_txt_to_png(grid, previews / filename, None, None)
         reference = (f'<img src="reference-previews/{quote(filename)}" '
                      f'alt="Modern reference grid for {escape(name, quote=True)}" loading="lazy">')
+    dy, dx = row.get("reference_dy", ""), row.get("reference_dx", "")
+    if dy or dx:
+        if grid is None or not (dy and dx):
+            raise ValueError(f"{name}: supply a reference grid and both alignment offsets")
+        extra, missed = difference_preview(
+            original, grid, (int(dy), int(dx)), previews.parent / "difference-previews" / filename)
+        preview = (f'<img src="difference-previews/{quote(filename)}" '
+                   'alt="Digitiser grid with differences from the reference" loading="lazy">')
+        legend = (
+            '\n      <p class="difference-key">Compared with the modern reference · '
+            f'<span class="extra">Extra filled ({extra})</span>'
+            f'<span class="missed">Missed filled ({missed})</span>'
+            '<span class="outside">Outside overlap</span></p>'
+        )
     return f"""
   <div class="comparison">
     <figure>
       <figcaption>Digitiser output · <a href="{scan_url}">Original scan</a></figcaption>
-      <div class="preview">{preview}</div>
+      <div class="preview">{preview}</div>{legend}
     </figure>
     <figure>
       <figcaption>Modern reference · <a href="{reference_url}">View source</a></figcaption>
@@ -127,6 +173,11 @@ def build(dataset, output, repository, project=None):
         for stale in reference_previews.glob("*.png"):
             stale.unlink()
 
+    difference_previews = output / "difference-previews"
+    if difference_previews.exists():
+        for stale in difference_previews.glob("*.png"):
+            stale.unlink()
+
     paired_count = sum(grid is not None for _, grid in comparisons.values())
     cards = []
     for grid in patterns:
@@ -148,7 +199,7 @@ def build(dataset, output, repository, project=None):
             card_class += " comparison-card"
             if comparison[1] is not None:
                 card_class += " has-reference-grid"
-            visual = comparison_preview(grid.stem, preview, comparison, reference_previews).lstrip("\n")
+            visual = comparison_preview(grid, preview, comparison, reference_previews).lstrip("\n")
         cards.append(f"""<article class="{card_class}" id="chart-{escape(grid.stem, quote=True)}">
   {visual}
   <div class="caption">

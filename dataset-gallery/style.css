@@ -56,3 +56,16 @@ input[name="chart-filter"]:focus-visible + label { outline: 2px solid var(--blue
   .comparison .preview { height: 10rem; padding: .35rem; }
   .comparison figcaption { padding: .35rem; font-size: .875rem; }
 }
+.difference-key { margin: .45rem .75rem; font-size: .8rem; }
+.difference-key span { display: inline-block; margin-right: .65rem; }
+.difference-key span::before {
+  display: inline-block;
+  content: "";
+  width: .7em;
+  height: .7em;
+  margin-right: .25em;
+  background: var(--cell);
+}
+.difference-key .extra { --cell: #e12f4f; }
+.difference-key .missed { --cell: #0c8e91; }
+.difference-key .outside { --cell: #b0b1be; }

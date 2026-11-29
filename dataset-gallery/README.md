@@ -36,3 +36,10 @@ historical scan page and modern chart. Set `reference_grid` to a filename under
 field empty for a link-only reference. The gallery keeps the digitiser's TXT
 download and shows the reference beside its preview when available. When paired grids are available, readers can filter the gallery to show
 all charts, only pairs, or charts without a pair. Each chart can be linked directly using its `#chart-<chart>` anchor.
+
+Add the optional integer columns `reference_dx` and `reference_dy` to enable
+a difference overlay for a binary pair with a known alignment. These are the
+column and row offsets of the digitiser grid's origin in the reference grid,
+with positive offsets going right and down. Enter zero explicitly when there
+is no offset on an axis. The overlay highlights extra and missed filled cells
+in the overlap and shows unmatched edges in grey.
