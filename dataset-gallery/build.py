@@ -144,7 +144,7 @@ def build(dataset, output, repository, project=None):
         visual = f'<div class="preview">{preview}</div>'
         if comparison is not None:
             card_class += " comparison-card"
-            visual = comparison_preview(grid.stem, preview, comparison, reference_previews)
+            visual = comparison_preview(grid.stem, preview, comparison, reference_previews).lstrip("\n")
         cards.append(f"""<article class="{card_class}">
   {visual}
   <div class="caption">
