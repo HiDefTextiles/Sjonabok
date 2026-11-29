@@ -156,3 +156,7 @@ grid, which can surface an unsplit panel. The PNG shows only the matched
 window for a contained candidate. A negative offset locates the start of
 that window in the scan grid. Verify the design and its bounds against the
 original scan before splitting the source grid or adding a gallery comparison.
+
+When scores tie, the matcher lists a whole-grid match ahead of a contained
+window. This keeps a separately digitised motif ahead of its parent panel
+when both show the same cells.

@@ -58,7 +58,9 @@ def candidates(scans, references, minimum, limit, search_panels):
                 # Prefer the full chart when both modes have the same score.
                 score, mode, dx, dy = max(choices, key=lambda item: (item[0], item[1] == "whole"))
                 ranked.append((score, name, mode, dx, dy))
-        for score, name, mode, dx, dy in sorted(ranked, key=lambda item: (-item[0], item[1]))[:limit]:
+        # A standalone chart and its window in a larger panel can tie.
+        ranked.sort(key=lambda item: (-item[0], item[2] != "whole", item[1]))
+        for score, name, mode, dx, dy in ranked[:limit]:
             yield label, name, mode, round(score, 4), dx, dy
 
 
