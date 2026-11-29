@@ -71,7 +71,7 @@ def difference_preview(original, reference, offset, path):
     missed = (scan_cells == 0) & (target_cells == 1)
     display = np.full(scan.shape, 4, dtype=np.uint8)
     display[top:bottom, left:right] = np.where(extra, 2, np.where(missed, 3, scan_cells))
-    palette = [*COLOR_PALETTE[:2], (225, 47, 79, 255), (12, 142, 145, 255), (176, 177, 190, 255)]
+    palette = [COLOR_PALETTE[i] for i in (0, 1, 2, 4, 5)]
     path.parent.mkdir(exist_ok=True)
     Image.fromarray(apply_color_palette(display, palette)).save(path)
     return int(extra.sum()), int(missed.sum())
@@ -93,9 +93,10 @@ def comparison_preview(original, preview, comparison, previews):
     if dy or dx:
         if grid is None or not (dy and dx):
             raise ValueError(f"{name}: supply a reference grid and both alignment offsets")
-        extra, missed = difference_preview(
-            original, grid, (int(dy), int(dx)), previews.parent / "difference-previews" / filename)
-        preview = (f'<img src="difference-previews/{quote(filename)}" '
+        difference_path = previews.parent / "difference-previews" / filename
+        extra, missed = difference_preview(original, grid, (int(dy), int(dx)), difference_path)
+        version = sha256(difference_path.read_bytes()).hexdigest()[:12]
+        preview = (f'<img src="difference-previews/{quote(filename)}?v={version}" '
                    'alt="Digitiser grid with differences from the reference" loading="lazy">')
         legend = (
             '\n      <p class="difference-key">Compared with the modern reference · '

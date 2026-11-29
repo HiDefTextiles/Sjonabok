@@ -42,4 +42,4 @@ a difference overlay for a binary pair with a known alignment. These are the
 column and row offsets of the digitiser grid's origin in the reference grid,
 with positive offsets going right and down. Enter zero explicitly when there
 is no offset on an axis. The overlay highlights extra and missed filled cells
-in the overlap and shows unmatched edges in grey.
+in the overlap and shows unmatched edges in HI Yellow.
