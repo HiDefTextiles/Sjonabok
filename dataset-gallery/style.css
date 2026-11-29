@@ -33,7 +33,26 @@ section + section { margin-top: 2.5rem; }
 .caption p { font-size: .875rem; margin: .2rem 0 0; }
 .caption p:empty { display: none; }
 .comparison-card { grid-column: 1 / -1; }
-.comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .comparison figure { margin: 0; min-width: 0; border: 1px solid var(--rule); }
 .comparison figcaption { padding: .45rem .75rem; font-weight: 600; }
 .comparison .preview { height: 16rem; }
+
+input[name="chart-filter"] { position: absolute; opacity: 0; }
+input[name="chart-filter"] + label {
+  display: inline-block;
+  margin: 0 .35rem .85rem 0;
+  padding: .35rem .65rem;
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+input[name="chart-filter"]:checked + label { color: var(--paper); background: var(--blue); }
+input[name="chart-filter"]:focus-visible + label { outline: 2px solid var(--blue); outline-offset: 2px; }
+#filter-pairs:checked ~ .grid > .card:not(.has-reference-grid),
+#filter-unpaired:checked ~ .grid > .has-reference-grid { display: none; }
+.card:target { outline: 2px solid var(--blue); scroll-margin-top: 1rem; }
+.comparison figcaption { overflow-wrap: anywhere; }
+@media (max-width: 36rem) {
+  .comparison .preview { height: 10rem; padding: .35rem; }
+  .comparison figcaption { padding: .35rem; font-size: .875rem; }
+}

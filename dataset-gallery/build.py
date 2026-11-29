@@ -4,6 +4,7 @@ import argparse
 import csv
 import shutil
 import sys
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 from string import Template
@@ -126,6 +127,7 @@ def build(dataset, output, repository, project=None):
         for stale in reference_previews.glob("*.png"):
             stale.unlink()
 
+    paired_count = sum(grid is not None for _, grid in comparisons.values())
     cards = []
     for grid in patterns:
         filename = f"{grid.stem}.png"
@@ -144,8 +146,10 @@ def build(dataset, output, repository, project=None):
         visual = f'<div class="preview">{preview}</div>'
         if comparison is not None:
             card_class += " comparison-card"
+            if comparison[1] is not None:
+                card_class += " has-reference-grid"
             visual = comparison_preview(grid.stem, preview, comparison, reference_previews).lstrip("\n")
-        cards.append(f"""<article class="{card_class}">
+        cards.append(f"""<article class="{card_class}" id="chart-{escape(grid.stem, quote=True)}">
   {visual}
   <div class="caption">
     <a href="{download_url}" download aria-label="Download {name} as TXT">{name}.txt</a>
@@ -157,6 +161,20 @@ def build(dataset, output, repository, project=None):
         f"<div><dt>{label}</dt><dd>{escape(value)}</dd></div>"
         for label, value in fields if value
     )
+    pair_filter = ""
+    if paired_count:
+        options = (
+            ("all", f"All ({len(patterns)})"),
+            ("pairs", f"Pairs ({paired_count})"),
+            ("unpaired", f"Without a pair ({len(patterns) - paired_count})"),
+        )
+        pair_filter = "\n".join(
+            f'<input type="radio" name="chart-filter" id="filter-{key}" '
+            f'aria-controls="motif-grid"{" checked" if key == "all" else ""}>'
+            f'<label for="filter-{key}">{label}</label>'
+            for key, label in options
+        )
+    stylesheet = (TEMPLATE_DIR / "style.css").read_bytes()
     document = Template((TEMPLATE_DIR / "index.html").read_text(encoding="utf-8"))
     (output / "index.html").write_text(document.substitute(
         title=escape(title),
@@ -165,8 +183,10 @@ def build(dataset, output, repository, project=None):
         source=escape(source, quote=True),
         repository=escape(repository, quote=True),
         cards="\n".join(cards),
+        pair_filter=pair_filter,
+        css_version=sha256(stylesheet).hexdigest()[:12],
     ), encoding="utf-8")
-    shutil.copyfile(TEMPLATE_DIR / "style.css", output / "style.css")
+    (output / "style.css").write_bytes(stylesheet)
     (output / ".nojekyll").touch()
     return len(patterns)
 

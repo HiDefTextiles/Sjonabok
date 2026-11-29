@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Digitised motif grids and source information for $title.">
   <title>$title · HiDef Textiles</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=$css_version">
 </head>
 <body>
   <header class="site-header"><a href="https://hideftextiles.github.io/">HiDef Textiles</a></header>
@@ -20,7 +20,8 @@
     </section>
     <section aria-labelledby="motifs">
       <h2 id="motifs">Motifs <span>($count)</span></h2>
-      <div class="grid">$cards</div>
+      $pair_filter
+      <div class="grid" id="motif-grid">$cards</div>
     </section>
   </main>
 </body>

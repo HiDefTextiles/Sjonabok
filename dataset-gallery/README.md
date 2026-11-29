@@ -34,5 +34,5 @@ Use the existing digitiser grid's filename stem in `chart`. Link to the specific
 historical scan page and modern chart. Set `reference_grid` to a filename under
 `patterns/references/` when the reference grid can be published. Leave that
 field empty for a link-only reference. The gallery keeps the digitiser's TXT
-download and shows the reference beside its preview when available. On narrow
-screens the comparison stacks vertically.
+download and shows the reference beside its preview when available. When paired grids are available, readers can filter the gallery to show
+all charts, only pairs, or charts without a pair. Each chart can be linked directly using its `#chart-<chart>` anchor.
