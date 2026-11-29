@@ -6,7 +6,7 @@ This open-source project digitises historical patterns from *Íslensk sjónabók
 
 ### About Sjónabók and Heimilisiðnaðarfélagið
 
-The Sjónabók, published by Heimilisiðnaðarfélagið, is a collection of Icelandic medieval patterns that have been meticulously compiled and preserved. Heimilisiðnaðarfélagið, known in English as the Icelandic Home Crafts Association, is dedicated to preserving and promoting traditional Icelandic handcrafts. The book includes an accompanying CD containing .eps figures of these patterns, making them accessible for modern digital projects.
+The Sjónabók, published by Heimilisiðnaðarfélagið, is a collection of Icelandic 17th-19th century patterns that have been meticulously compiled and preserved. Heimilisiðnaðarfélagið, known in English as the Icelandic Home Crafts Association, is dedicated to preserving and promoting traditional Icelandic handcrafts. The book includes an accompanying CD containing .eps figures of these patterns, making them accessible for modern digital projects.
 
 ## Project Objectives
 
