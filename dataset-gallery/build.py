@@ -7,7 +7,7 @@ import sys
 from html import escape
 from pathlib import Path
 from string import Template
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 TEMPLATE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEMPLATE_DIR.parent))
@@ -18,6 +18,55 @@ from pattern_processing.pattern_to_png import convert_txt_to_png
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def read_comparisons(dataset, chart_names):
+    path = dataset / "books/comparisons.csv"
+    if not path.is_file():
+        return {}
+
+    comparisons = {}
+    for row in read_csv(path):
+        chart = row["chart"]
+        if chart not in chart_names or chart in comparisons:
+            raise ValueError(f"Unknown or duplicate comparison chart: {chart}")
+        for field in ("scan_url", "reference_url"):
+            url = urlsplit(row[field])
+            if url.scheme not in ("http", "https") or not url.netloc:
+                raise ValueError(f"{chart}: expected a source URL in {field}")
+        filename = row["reference_grid"]
+        grid = None
+        if filename:
+            if Path(filename).name != filename or Path(filename).suffix != ".txt":
+                raise ValueError(f"{chart}: expected a TXT filename in reference_grid")
+            grid = dataset / "patterns/references" / filename
+            if not grid.is_file():
+                raise ValueError(f"{chart}: missing reference grid {grid}")
+        comparisons[chart] = (row, grid)
+    return comparisons
+
+
+def comparison_preview(name, preview, comparison, previews):
+    row, grid = comparison
+    scan_url = escape(row["scan_url"], quote=True)
+    reference_url = escape(row["reference_url"], quote=True)
+    reference = ""
+    if grid is not None:
+        filename = f"{name}.png"
+        convert_txt_to_png(grid, previews / filename, None, None)
+        reference = (f'<img src="reference-previews/{quote(filename)}" '
+                     f'alt="Modern reference grid for {escape(name, quote=True)}" loading="lazy">')
+    return f"""
+  <div class="comparison">
+    <figure>
+      <figcaption>Digitiser output · <a href="{scan_url}">Original scan</a></figcaption>
+      <div class="preview">{preview}</div>
+    </figure>
+    <figure>
+      <figcaption>Modern reference · <a href="{reference_url}">View source</a></figcaption>
+      {f'<div class="preview">{reference}</div>' if reference else ''}
+    </figure>
+  </div>"""
 
 
 def build(dataset, output, repository, project=None):
@@ -63,11 +112,18 @@ def build(dataset, output, repository, project=None):
     if not patterns:
         raise ValueError("No text grids found under patterns/books")
 
+    comparisons = read_comparisons(dataset, {path.stem for path in patterns})
     previews = output / "previews"
+    reference_previews = output / "reference-previews"
     downloads = output / "grids"
     for directory, extension in ((previews, "*.png"), (downloads, "*.txt")):
         directory.mkdir(parents=True, exist_ok=True)
         for stale in directory.glob(extension):
+            stale.unlink()
+
+    if reference_previews.exists() or any(grid is not None for _, grid in comparisons.values()):
+        reference_previews.mkdir(exist_ok=True)
+        for stale in reference_previews.glob("*.png"):
             stale.unlink()
 
     cards = []
@@ -82,10 +138,15 @@ def build(dataset, output, repository, project=None):
         download_url = f"grids/{quote(grid.name)}"
         preview_url = f"previews/{quote(filename)}"
         name = escape(grid.stem)
-        cards.append(f"""<article class="card">
-  <div class="preview">
-    <img src="{preview_url}" alt="Grid for {name}" loading="lazy">
-  </div>
+        preview = f'<img src="{preview_url}" alt="Grid for {escape(grid.stem, quote=True)}" loading="lazy">'
+        comparison = comparisons.get(grid.stem)
+        card_class = "card"
+        visual = f'<div class="preview">{preview}</div>'
+        if comparison is not None:
+            card_class += " comparison-card"
+            visual = comparison_preview(grid.stem, preview, comparison, reference_previews)
+        cards.append(f"""<article class="{card_class}">
+  {visual}
   <div class="caption">
     <a href="{download_url}" download aria-label="Download {name} as TXT">{name}.txt</a>
     <p>{detail}</p>

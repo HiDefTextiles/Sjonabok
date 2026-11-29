@@ -20,3 +20,19 @@ update does not require a dataset release.
 
 Keep a counted alphabet as one sheet. Use Stafróf for individual glyphs.
 Record freehand source pages in the page ledger outside the counted-grid collection.
+
+## Compare a digitised grid with a modern reference
+
+Add one row per matched chart to the optional `books/comparisons.csv`:
+
+```csv
+chart,scan_url,reference_url,reference_grid
+example_p1,https://example.org/original/folio-9,https://example.org/modern/chart-3,example_p1.txt
+```
+
+Use the existing digitiser grid's filename stem in `chart`. Link to the specific
+historical scan page and modern chart. Set `reference_grid` to a filename under
+`patterns/references/` when the reference grid can be published. Leave that
+field empty for a link-only reference. The gallery keeps the digitiser's TXT
+download and shows the reference beside its preview when available. On narrow
+screens the comparison stacks vertically.

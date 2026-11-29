@@ -32,3 +32,8 @@ section + section { margin-top: 2.5rem; }
 .caption { padding: .6rem .75rem; overflow-wrap: anywhere; }
 .caption p { font-size: .875rem; margin: .2rem 0 0; }
 .caption p:empty { display: none; }
+.comparison-card { grid-column: 1 / -1; }
+.comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.comparison figure { margin: 0; min-width: 0; border: 1px solid var(--rule); }
+.comparison figcaption { padding: .45rem .75rem; font-weight: 600; }
+.comparison .preview { height: 16rem; }
