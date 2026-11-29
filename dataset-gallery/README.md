@@ -58,3 +58,6 @@ Use descriptions such as “Original edition scan”, “Facsimile scan”,
 indicate whether the gallery uses the reference for matched charts or lists
 it for further comparison. A comparison row can also set `reference_chart`
 to identify the chart directly on its card.
+
+Comparison cards can also show `reference_year`, `original_folio`, and a link
+to the edition concordance supplied in `index_url`.

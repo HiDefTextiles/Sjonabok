@@ -75,8 +75,11 @@ def read_comparisons(dataset, chart_names):
         chart = row["chart"]
         if chart not in chart_names or chart in comparisons:
             raise ValueError(f"Unknown or duplicate comparison chart: {chart}")
-        for field in ("scan_url", "reference_url"):
-            url = urlsplit(row[field])
+        for field in ("scan_url", "reference_url", "index_url"):
+            value = row.get(field) if field == "index_url" else row[field]
+            if field == "index_url" and not value:
+                continue
+            url = urlsplit(value)
             if url.scheme not in ("http", "https") or not url.netloc:
                 raise ValueError(f"{chart}: expected a source URL in {field}")
         filename = row["reference_grid"]
@@ -124,6 +127,13 @@ def comparison_preview(original, preview, comparison, previews):
     reference_url = escape(row["reference_url"], quote=True)
     reference_chart = row.get("reference_chart")
     reference_label = f"Reference chart {escape(reference_chart)}" if reference_chart else "Reference chart"
+    folio = row.get("original_folio")
+    index_url = row.get("index_url")
+    reference_year = row.get("reference_year")
+    scan_label = f"Original scan · folio {escape(folio)}" if folio else "Original scan"
+    if reference_year:
+        reference_label += f" ({escape(reference_year)})"
+    index_link = f' · <a href="{escape(index_url, quote=True)}">Edition index</a>' if index_url else ""
     reference = ""
     legend = ""
     if grid is not None:
@@ -149,11 +159,11 @@ def comparison_preview(original, preview, comparison, previews):
     return f"""
   <div class="comparison">
     <figure>
-      <figcaption>Digitiser output · <a href="{scan_url}">Original scan</a></figcaption>
+      <figcaption>Digitiser output · <a href="{scan_url}">{scan_label}</a></figcaption>
       <div class="preview">{preview}</div>{legend}
     </figure>
     <figure>
-      <figcaption>{reference_label} · <a href="{reference_url}">View source</a></figcaption>
+      <figcaption>{reference_label} · <a href="{reference_url}">View source</a>{index_link}</figcaption>
       {f'<div class="preview">{reference}</div>' if reference else ''}
     </figure>
   </div>"""
