@@ -43,3 +43,18 @@ column and row offsets of the digitiser grid's origin in the reference grid,
 with positive offsets going right and down. Enter zero explicitly when there
 is no offset on an axis. The overlay highlights extra and missed filled cells
 in the overlap and shows unmatched edges in HI Yellow.
+
+## Describe the source and reference editions
+
+The optional `gallery_source` object in `metadata/catalogue.json` describes
+the physical edition or reproduction used for digitisation. Supply
+`source_type`, `title`, `url`, and, where known, `year` and `scope`.
+The year is the date of the source being described. For a facsimile, use the
+facsimile year and identify the original edition in `scope`.
+
+Catalogue references with a `source_type` field appear in the same section.
+Use descriptions such as “Original edition scan”, “Facsimile scan”,
+“Chart reconstruction”, or “Related-edition reconstruction”. In `scope`,
+indicate whether the gallery uses the reference for matched charts or lists
+it for further comparison. A comparison row can also set `reference_chart`
+to identify the chart directly on its card.

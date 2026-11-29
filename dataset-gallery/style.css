@@ -69,3 +69,6 @@ input[name="chart-filter"]:focus-visible + label { outline: 2px solid var(--blue
 .difference-key .extra { --cell: #d61f69; }
 .difference-key .missed { --cell: #2dd2c0; }
 .difference-key .outside { --cell: #fac55b; }
+
+nav + h2 { margin-top: 1.5rem; }
+.pattern-sources p { margin: .2rem 0 0; font-size: .9rem; }

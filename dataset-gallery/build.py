@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import shutil
 import sys
 from hashlib import sha256
@@ -23,6 +24,45 @@ from pattern_processing.utils import read_txt_to_matrix
 def read_csv(path):
     with path.open(encoding="utf-8", newline="") as handle:
         return list(csv.DictReader(handle))
+
+
+def source_metadata(dataset):
+    path = dataset / "metadata/catalogue.json"
+    if not path.is_file():
+        return "<!-- No source descriptions supplied. -->"
+
+    catalogue = json.loads(path.read_text(encoding="utf-8"))
+    primary = catalogue.get("gallery_source")
+    source_types = {
+        "secondary chart reference": "Chart reconstruction",
+        "modern chart edition and upstream transcription source": "Chart reconstruction",
+        "related edition comparator": "Related-edition reconstruction",
+    }
+    references = []
+    for ref in catalogue.get("references", []):
+        if not isinstance(ref, dict):
+            continue
+        source_type = ref.get("source_type") or source_types.get(ref.get("role"))
+        if source_type:
+            references.append({**ref, "source_type": source_type})
+    sources = ([primary] if primary else []) + references
+    if not sources:
+        return "<!-- No source descriptions supplied. -->"
+
+    entries = []
+    for source in sources:
+        url = urlsplit(source["url"])
+        if url.scheme not in ("http", "https") or not url.netloc:
+            raise ValueError("Expected an HTTP(S) URL for the gallery source")
+        label = " · ".join(str(value) for value in (source["source_type"], source.get("year")) if value)
+        title = escape(source["title"])
+        href = escape(source["url"], quote=True)
+        scope = source.get("scope")
+        description = f'<p>{escape(scope)}</p>' if scope else ""
+        entries.append(
+            f'<div><dt>{escape(label)}</dt><dd><a href="{href}">{title}</a>{description}</dd></div>'
+        )
+    return '<h2>Pattern sources</h2>\n      <dl class="pattern-sources">' + "\n".join(entries) + '</dl>'
 
 
 def read_comparisons(dataset, chart_names):
@@ -82,13 +122,15 @@ def comparison_preview(original, preview, comparison, previews):
     row, grid = comparison
     scan_url = escape(row["scan_url"], quote=True)
     reference_url = escape(row["reference_url"], quote=True)
+    reference_chart = row.get("reference_chart")
+    reference_label = f"Reference chart {escape(reference_chart)}" if reference_chart else "Reference chart"
     reference = ""
     legend = ""
     if grid is not None:
         filename = f"{name}.png"
         convert_txt_to_png(grid, previews / filename, None, None)
         reference = (f'<img src="reference-previews/{quote(filename)}" '
-                     f'alt="Modern reference grid for {escape(name, quote=True)}" loading="lazy">')
+                     f'alt="Reference grid for {escape(name, quote=True)}" loading="lazy">')
     dy, dx = row.get("reference_dy", ""), row.get("reference_dx", "")
     if dy or dx:
         if grid is None or not (dy and dx):
@@ -99,7 +141,7 @@ def comparison_preview(original, preview, comparison, previews):
         preview = (f'<img src="difference-previews/{quote(filename)}?v={version}" '
                    'alt="Digitiser grid with differences from the reference" loading="lazy">')
         legend = (
-            '\n      <p class="difference-key">Compared with the modern reference · '
+            '\n      <p class="difference-key">Compared with the reference chart · '
             f'<span class="extra">Extra filled ({extra})</span>'
             f'<span class="missed">Missed filled ({missed})</span>'
             '<span class="outside">Outside overlap</span></p>'
@@ -111,7 +153,7 @@ def comparison_preview(original, preview, comparison, previews):
       <div class="preview">{preview}</div>{legend}
     </figure>
     <figure>
-      <figcaption>Modern reference · <a href="{reference_url}">View source</a></figcaption>
+      <figcaption>{reference_label} · <a href="{reference_url}">View source</a></figcaption>
       {f'<div class="preview">{reference}</div>' if reference else ''}
     </figure>
   </div>"""
@@ -233,6 +275,7 @@ def build(dataset, output, repository, project=None):
         count=len(patterns),
         metadata=metadata,
         source=escape(source, quote=True),
+        pattern_sources=source_metadata(dataset),
         repository=escape(repository, quote=True),
         cards="\n".join(cards),
         pair_filter=pair_filter,
