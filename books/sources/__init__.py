@@ -7,6 +7,7 @@
 
 Layouts (PatternSource subclasses):
     ruled     RuledGridSource         printed ruled grid, a mark per filled cell
+    packed    PackedGridSource        independently ruled grids separated by white space
     woodcut   WhiteLineWoodcutSource  black block, empty cells cut out white
     symbols   MultiSymbolPlateSource  ruled grid, several kinds of mark (unnamed clusters)
     marks     NamedMarkPlateSource    ruled grid, every cell named (. # + | / \\ ...)
@@ -18,13 +19,14 @@ the book's code is listed in LAYOUT_BY_BOOK.
 """
 from .base import Chart, PatternSource, Provenance, CHART_LICENCE, CREDIT
 from .ruled import RuledGridSource
+from .packed import PackedGridSource
 from .woodcut import WhiteLineWoodcutSource
 from .symbols import MultiSymbolPlateSource
 from .drawing import LineDrawingSource
 from .marked import NamedMarkPlateSource
 
 LAYOUTS = {cls.layout: cls for cls in
-           (RuledGridSource, WhiteLineWoodcutSource, MultiSymbolPlateSource, NamedMarkPlateSource,
+           (RuledGridSource, PackedGridSource, WhiteLineWoodcutSource, MultiSymbolPlateSource, NamedMarkPlateSource,
             LineDrawingSource)}
 
 # books whose layout the "kind" column does not tell (add as books arrive)
@@ -52,6 +54,6 @@ def open_source(path, book=None, layout=None, **options) -> PatternSource:
     return cls(path, provenance=prov, **options)
 
 
-__all__ = ["Chart", "PatternSource", "Provenance", "RuledGridSource", "WhiteLineWoodcutSource",
+__all__ = ["Chart", "PatternSource", "Provenance", "RuledGridSource", "PackedGridSource", "WhiteLineWoodcutSource",
            "MultiSymbolPlateSource", "NamedMarkPlateSource", "LineDrawingSource", "LAYOUTS", "open_source", "layout_for",
            "CHART_LICENCE", "CREDIT"]

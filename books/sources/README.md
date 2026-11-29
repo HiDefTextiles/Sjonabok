@@ -15,6 +15,7 @@ PatternSource (abstract: read(), check_image())
 ├── RuledGridSource          "ruled"    ruled counted grid, one mark per filled cell   (Sibmacher)
 │   ├── MultiSymbolPlateSource "symbols" ruled grid, several kinds of mark, unnamed clusters (prototype)
 │   └── NamedMarkPlateSource   "marks"   ruled grid, every cell named: . # + | / \ ...  (prototype, Sibmacher)
+├── PackedGridSource         "packed"   independently ruled grids separated by white gutters
 ├── WhiteLineWoodcutSource   "woodcut"  black block, empty cells cut out white         (Quentel, Jobin, Schönsperger)
 └── LineDrawingSource        "drawing"  free drawing, no grid: filled, put on a chosen grid (prototype)
 ```
@@ -28,6 +29,7 @@ readers from PR #46, moved here without changing anything they compute.
 ```
 python3 books/read.py page.webp outdir --book sib1597             # layout from books.csv "kind"
 python3 books/read.py page.webp outdir --layout symbols --option symbols=3 --sidecars
+python3 books/read.py page.png outdir --layout packed --sidecars
 python3 books/read.py --layouts
 python3 books/digitise.py page.webp outdir                         # same as before PR (ruled)
 python3 books/woodcut.py  page.webp outdir                         # same as before PR (woodcut)
@@ -110,3 +112,21 @@ all chart bands on the page, and ranks them by total frequency, leaving `0` for 
 cells.
 `LineDrawingSource` is still a prototype checked only on drawn pages. It fills closed
 outlines and fills a cell when ink covers half of it.
+
+## Independent grids (layout "packed")
+
+Use this layout for clean, straight page images with several separate rectangular
+charts. It detects each ruled rectangle using its white gutters, estimates the
+horizontal and vertical cell pitches separately, and writes one TXT per filled
+grid. Blank practice grids are ignored. Empty rows, columns and spaces inside a
+grid are retained. The check image shows the source boxes and the read cells.
+
+For a PDF, render only the chart pages at sufficient resolution to make the
+thin ruling visible. A scale of four pixels per PDF point works for the
+*Vinciolo—36 Years* pilot. The reader takes page images and does not interpret
+captions or edition concordances. Use the publication's index to link chart IDs
+and historical folios. Review irregular, touching, or interrupted grids manually.
+
+Options are `min_side` (minimum grid side in pixels, default 36),
+`rule_light` (maximum brightness for detecting ruling, default 235), and
+`fill_threshold` (minimum centre darkness for a filled cell, default 0.5).

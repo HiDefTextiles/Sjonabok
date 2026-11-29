@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read one scanned page with the reader for its layout.
 
-usage: read.py page outdir [--book CODE] [--layout ruled|woodcut|symbols|drawing]
+usage: read.py page outdir [--book CODE] [--layout ruled|packed|woodcut|symbols|drawing]
                [--option key=value ...] [--sidecars]
 
 Without --layout the layout follows the book's kind in books.csv.

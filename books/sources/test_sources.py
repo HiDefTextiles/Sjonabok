@@ -100,6 +100,39 @@ def main():
     good &= check("ruled: one chart, cells as drawn",
                   len(ch) == 1 and ch[0].cells.shape == m.shape and (ch[0].cells == m).mean() >= 0.99)
 
+    # A caption and blank practice grid must not become patterns. An entirely
+    # empty band inside a ruled chart is part of its grid.
+    packed_rng = np.random.default_rng(17)
+    first = (packed_rng.random((12, 15)) < 0.35).astype(np.uint8)
+    first[4:7] = 0
+    second = (packed_rng.random((13, 11)) < 0.35).astype(np.uint8)
+    canvas = np.full((280, 560), 255, np.uint8)
+    for cells, x, y, px, py in (
+        (first, 25, 40, 10, 12),
+        (second, 205, 72, 14, 11),
+        (np.zeros((11, 10), np.uint8), 385, 50, 12, 13),
+    ):
+        height, width = cells.shape
+        for row in range(height + 1):
+            line_y = y + row * py
+            cv2.line(canvas, (x, line_y), (x + width * px, line_y), 155, 1)
+        for col in range(width + 1):
+            line_x = x + col * px
+            cv2.line(canvas, (line_x, y), (line_x, y + height * py), 155, 1)
+        for row, col in zip(*np.nonzero(cells)):
+            left, top = x + col * px, y + row * py
+            cv2.rectangle(canvas, (left + 1, top + 1),
+                          (left + px - 1, top + py - 1), 0, -1)
+    cv2.putText(canvas, "A12", (26, 32), cv2.FONT_HERSHEY_SIMPLEX, 0.5, 0, 1)
+    cv2.imwrite(str(tmp / "packed.png"), canvas)
+    packed = open_source(tmp / "packed.png", layout="packed")
+    ch = packed.charts()
+    good &= check("packed: gutter-separated charts read independently",
+                  len(ch) == 2 and np.array_equal(ch[0].cells, first)
+                  and np.array_equal(ch[1].cells, second)
+                  and ch[0].meta["box"] == [25, 40, 176, 185]
+                  and ch[1].meta["box"] == [205, 72, 360, 216])
+
     # woodcut: frame rows/cols of solid black are trimmed as band edges, so
     # keep a clear border of empty cells and compare the inner area
     m = known(20, 34); m[[0, -1], :] = 0; m[:, [0, -1]] = 0
@@ -235,7 +268,7 @@ def main():
                   and (tmp / "out" / f"{ch.name}.json").exists() and "layout" not in out[0])
     good &= check("interface: every layout is a PatternSource returning Chart",
                   all(isinstance(c, Chart) for c in src.charts()) and set(LAYOUTS) ==
-                  {"ruled", "woodcut", "symbols", "marks", "drawing"})
+                  {"ruled", "packed", "woodcut", "symbols", "marks", "drawing"})
     sys.exit(0 if good else 1)
 
 
