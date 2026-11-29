@@ -137,3 +137,22 @@ with PyMuPDF installed. Omit the edition filter to see candidate folios across
 the index. An optional `--witnesses` CSV links known edition/folio combinations
 to scan pages and panels. The extractor reports index rows needing review on
 stderr and prints a candidate CSV on stdout.
+
+## Review reconstruction matches
+
+Put scan-derived grids and reconstruction grids in two directories, with
+one rectangular binary TXT per chart. Name each reconstruction TXT for its
+index ID. Use the edition index to choose relevant reconstructions and keep
+the chart and folio links for review.
+
+```sh
+python books/reference_matches.py scans/ reconstructions/ \
+  --search-panels --top 3 --min-score 0.55 --png candidates.png > candidates.csv
+```
+
+The score is intersection over union of filled cells. Whole-grid matching
+tries translations. Contained matching also tries windows in a larger scan
+grid, which can surface an unsplit panel. The PNG shows only the matched
+window for a contained candidate. A negative offset locates the start of
+that window in the scan grid. Verify the design and its bounds against the
+original scan before splitting the source grid or adding a gallery comparison.
