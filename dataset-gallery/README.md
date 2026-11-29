@@ -61,3 +61,8 @@ to identify the chart directly on its card.
 
 Comparison cards can also show `reference_year`, `original_folio`, and a link
 to the edition concordance supplied in `index_url`.
+
+For a provisional two-section alignment, set `reference_split_row` to the
+number of rows in the upper section and `reference_upper_dy` to its vertical
+offset. Both sections use `reference_dx`, and the lower section uses
+`reference_dy`. The gallery labels the two-section overlay as provisional.

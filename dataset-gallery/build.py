@@ -94,7 +94,7 @@ def read_comparisons(dataset, chart_names):
     return comparisons
 
 
-def difference_preview(original, reference, offset, path):
+def difference_preview(original, reference, offset, path, upper_section=None):
     """Compare binary cells where the original and reference overlap."""
     scan = np.asarray(read_txt_to_matrix(original))
     target = np.asarray(read_txt_to_matrix(reference))
@@ -102,22 +102,33 @@ def difference_preview(original, reference, offset, path):
         raise ValueError(f"{original.stem}: differences require two binary grids")
 
     dy, dx = offset
-    top, left = max(0, -dy), max(0, -dx)
-    bottom = min(scan.shape[0], target.shape[0] - dy)
-    right = min(scan.shape[1], target.shape[1] - dx)
-    if bottom <= top or right <= left:
-        raise ValueError(f"{original.stem}: comparison offset has no overlapping cells")
+    left, right = max(0, -dx), min(scan.shape[1], target.shape[1] - dx)
+    sections = [(0, scan.shape[0], dy)]
+    if upper_section is not None:
+        split, upper_dy = upper_section
+        if not 0 < split < scan.shape[0]:
+            raise ValueError(f"{original.stem}: alignment split must be within the scan grid")
+        sections = [(0, split, upper_dy), (split, scan.shape[0], dy)]
 
-    scan_cells = scan[top:bottom, left:right]
-    target_cells = target[top + dy:bottom + dy, left + dx:right + dx]
-    extra = (scan_cells == 1) & (target_cells == 0)
-    missed = (scan_cells == 0) & (target_cells == 1)
     display = np.full(scan.shape, 4, dtype=np.uint8)
-    display[top:bottom, left:right] = np.where(extra, 2, np.where(missed, 3, scan_cells))
+    extra_count = missed_count = 0
+    for start, stop, vertical_offset in sections:
+        top = max(start, -vertical_offset)
+        bottom = min(stop, target.shape[0] - vertical_offset)
+        if bottom <= top or right <= left:
+            raise ValueError(f"{original.stem}: comparison offset has no overlapping cells")
+
+        scan_cells = scan[top:bottom, left:right]
+        target_cells = target[top + vertical_offset:bottom + vertical_offset, left + dx:right + dx]
+        extra = (scan_cells == 1) & (target_cells == 0)
+        missed = (scan_cells == 0) & (target_cells == 1)
+        display[top:bottom, left:right] = np.where(extra, 2, np.where(missed, 3, scan_cells))
+        extra_count += int(extra.sum())
+        missed_count += int(missed.sum())
     palette = [COLOR_PALETTE[i] for i in (0, 1, 2, 4, 5)]
     path.parent.mkdir(exist_ok=True)
     Image.fromarray(apply_color_palette(display, palette)).save(path)
-    return int(extra.sum()), int(missed.sum())
+    return extra_count, missed_count
 
 
 def comparison_preview(original, preview, comparison, previews):
@@ -142,16 +153,28 @@ def comparison_preview(original, preview, comparison, previews):
         reference = (f'<img src="reference-previews/{quote(filename)}" '
                      f'alt="Reference grid for {escape(name, quote=True)}" loading="lazy">')
     dy, dx = row.get("reference_dy", ""), row.get("reference_dx", "")
-    if dy or dx:
+    split = row.get("reference_split_row", "")
+    upper_dy = row.get("reference_upper_dy", "")
+    if split or upper_dy:
+        if not (split and upper_dy):
+            raise ValueError(f"{name}: supply both the split row and upper offset")
+        upper_section = (int(split), int(upper_dy))
+    else:
+        upper_section = None
+    if dy or dx or upper_section:
         if grid is None or not (dy and dx):
             raise ValueError(f"{name}: supply a reference grid and both alignment offsets")
         difference_path = previews.parent / "difference-previews" / filename
-        extra, missed = difference_preview(original, grid, (int(dy), int(dx)), difference_path)
+        extra, missed = difference_preview(
+            original, grid, (int(dy), int(dx)), difference_path, upper_section=upper_section)
         version = sha256(difference_path.read_bytes()).hexdigest()[:12]
         preview = (f'<img src="difference-previews/{quote(filename)}?v={version}" '
                    'alt="Digitiser grid with differences from the reference" loading="lazy">')
+        description = "Compared with the reference chart"
+        if upper_section:
+            description += " · Provisional two-section alignment"
         legend = (
-            '\n      <p class="difference-key">Compared with the reference chart · '
+            f'\n      <p class="difference-key">{description} · '
             f'<span class="extra">Extra filled ({extra})</span>'
             f'<span class="missed">Missed filled ({missed})</span>'
             '<span class="outside">Outside overlap</span></p>'
