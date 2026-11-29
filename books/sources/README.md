@@ -130,3 +130,10 @@ and historical folios. Review irregular, touching, or interrupted grids manually
 Options are `min_side` (minimum grid side in pixels, default 36),
 `rule_light` (maximum brightness for detecting ruling, default 235), and
 `fill_threshold` (minimum centre darkness for a filled cell, default 0.5).
+
+To turn the *Vinciolo—36 Years* index into candidates for scan matching, run
+`python books/vinciolo_index.py Vinciolo36Years3.pdf --edition '1588 MET'`
+with PyMuPDF installed. Omit the edition filter to see candidate folios across
+the index. An optional `--witnesses` CSV links known edition/folio combinations
+to scan pages and panels. The extractor reports index rows needing review on
+stderr and prints a candidate CSV on stdout.
