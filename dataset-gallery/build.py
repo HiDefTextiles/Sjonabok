@@ -228,6 +228,18 @@ def comparison_preview(original, preview, comparison, previews):
             f'<span class="missed">Missed filled ({missed})</span>'
             f'{outside}</p>'
         )
+    badge = ""
+    if row.get("shape_score"):
+        score = float(row["shape_score"])
+        if not 0 <= score <= 1:
+            raise ValueError(f"{name}: shape score must be between zero and one")
+        if score >= .90:
+            level, label = "very-high", "Very high"
+        elif score >= .80:
+            level, label = "likely", "Likely"
+        else:
+            level, label = "fair", "Fair"
+        badge = f'<p class="shape-score {level}">{label} shape similarity · {score:.1%}</p>'
     return f"""
   <div class="comparison">
     <figure>
@@ -235,7 +247,7 @@ def comparison_preview(original, preview, comparison, previews):
       <div class="preview">{preview}</div>{legend}
     </figure>
     <figure>
-      <figcaption>{reference_label} · <a href="{reference_url}">View source</a>{index_link}</figcaption>
+      <figcaption>{reference_label} · <a href="{reference_url}">View source</a>{index_link}</figcaption>{badge}
       {f'<div class="preview">{reference}</div>' if reference else ''}
     </figure>
   </div>"""
