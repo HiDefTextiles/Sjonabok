@@ -72,3 +72,10 @@ Use one row per version with columns `plate,year,label,url,thumbnail,grid`.
 Name a TXT grid in `patterns/references` in the `grid` column. A blank grid
 shows a source link. Leave the legacy `thumbnail` column empty.
 by publication year.
+
+For datasets whose historical plate links point to PDF pages, run
+`python books/digitise_plate_versions.py DATASET PDF_CACHE RESULTS` with
+PyMuPDF and the existing woodcut reader dependencies. Place the source
+PDFs in the cache using the filenames in the ledger URLs. The reader writes
+TXT grids and a CSV of its results. The source pages are rendered in a
+temporary directory during the read.
