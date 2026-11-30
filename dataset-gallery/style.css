@@ -111,6 +111,6 @@ nav + h2 { margin-top: 1.5rem; }
   font-weight: 600;
 }
 
-.shape-score.very-high { background: #d7eddb; color: #15552b; }
-.shape-score.likely { background: #f7e9ae; color: #5e4707; }
-.shape-score.fair { background: #f4d8d6; color: #802c29; }
+.shape-score.very-high { background: #2dd2c0; color: var(--ink); }
+.shape-score.likely { background: #fac55b; color: var(--ink); }
+.shape-score.fair { background: #d61f69; color: var(--paper); }
