@@ -75,18 +75,18 @@ def plate_versions(dataset, output):
         plates.setdefault(version["plate"], []).append(version)
 
     def tile(version):
-        thumb = version["thumbnail"]
+        preview = ""
         if version["grid"]:
             source = dataset / "patterns/references" / version["grid"]
             destination = output / "plate-previews" / source.with_suffix(".png").name
             destination.parent.mkdir(exist_ok=True)
             convert_txt_to_png(source, destination, None, None)
             thumb = destination.relative_to(output).as_posix()
+            preview = f'<img src="{escape(thumb, quote=True)}" alt="" loading="lazy" decoding="async">'
         label = f'{version["year"]} · {version["label"]}'
         href = escape(version["url"], quote=True)
         return (
-            f'<li><a href="{href}"><img src="{escape(thumb, quote=True)}" '
-            f'alt="" loading="lazy" decoding="async"><span>{escape(label)}</span></a></li>'
+            f'<li><a href="{href}">{preview}<span>{escape(label)}</span></a></li>'
         )
 
     rows = []

@@ -69,6 +69,6 @@ offset. Both sections use `reference_dx`, and the lower section uses
 
 Datasets with `books/plate-versions.csv` get a linked plate comparison page.
 Use one row per version with columns `plate,year,label,url,thumbnail,grid`.
-Use a small source-hosted image URL in `thumbnail` or name a TXT grid in
-`patterns/references` in the `grid` column. Each plate's versions are sorted
+Name a TXT grid in `patterns/references` in the `grid` column. A blank grid
+shows a source link. Leave the legacy `thumbnail` column empty.
 by publication year.
