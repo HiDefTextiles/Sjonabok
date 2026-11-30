@@ -72,3 +72,23 @@ input[name="chart-filter"]:focus-visible + label { outline: 2px solid var(--blue
 
 nav + h2 { margin-top: 1.5rem; }
 .pattern-sources p { margin: .2rem 0 0; font-size: .9rem; }
+
+.plate-versions section {
+  margin-block: 1.5rem;
+}
+
+.plate-versions ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.plate-versions img {
+  display: block;
+  width: 100%;
+  height: 7rem;
+  object-fit: contain;
+  margin-bottom: .35rem;
+}

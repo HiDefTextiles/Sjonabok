@@ -66,3 +66,9 @@ For a provisional two-section alignment, set `reference_split_row` to the
 number of rows in the upper section and `reference_upper_dy` to its vertical
 offset. Both sections use `reference_dx`, and the lower section uses
 `reference_dy`. The gallery labels the two-section overlay as provisional.
+
+Datasets with `books/plate-versions.csv` get a linked plate comparison page.
+Use one row per version with columns `plate,year,label,url,thumbnail,grid`.
+Use a small source-hosted image URL in `thumbnail` or name a TXT grid in
+`patterns/references` in the `grid` column. Each plate's versions are sorted
+by publication year.

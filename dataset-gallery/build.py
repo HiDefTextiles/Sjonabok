@@ -45,7 +45,7 @@ def source_metadata(dataset):
         source_type = ref.get("source_type") or source_types.get(ref.get("role"))
         if source_type:
             references.append({**ref, "source_type": source_type})
-    sources = ([primary] if primary else []) + references
+    sources = ([primary] if primary else []) + sorted(references, key=lambda ref: str(ref.get("year", "")))
     if not sources:
         return "<!-- No source descriptions supplied. -->"
 
@@ -63,6 +63,40 @@ def source_metadata(dataset):
             f'<div><dt>{escape(label)}</dt><dd><a href="{href}">{title}</a>{description}</dd></div>'
         )
     return '<h2>Pattern sources</h2>\n      <dl class="pattern-sources">' + "\n".join(entries) + '</dl>'
+
+
+def plate_versions(dataset, output):
+    path = dataset / "books/plate-versions.csv"
+    if not path.is_file():
+        return ""
+
+    plates = {}
+    for version in read_csv(path):
+        plates.setdefault(version["plate"], []).append(version)
+
+    def tile(version):
+        thumb = version["thumbnail"]
+        if version["grid"]:
+            source = dataset / "patterns/references" / version["grid"]
+            destination = output / "plate-previews" / source.with_suffix(".png").name
+            destination.parent.mkdir(exist_ok=True)
+            convert_txt_to_png(source, destination, None, None)
+            thumb = destination.relative_to(output).as_posix()
+        label = f'{version["year"]} · {version["label"]}'
+        href = escape(version["url"], quote=True)
+        return (
+            f'<li><a href="{href}"><img src="{escape(thumb, quote=True)}" '
+            f'alt="" loading="lazy" decoding="async"><span>{escape(label)}</span></a></li>'
+        )
+
+    rows = []
+    for plate, versions in plates.items():
+        thumbnails = "".join(tile(version) for version in sorted(versions, key=lambda row: int(row["year"])))
+        rows.append(f'<section><h3>{escape(plate)}</h3><ul>{thumbnails}</ul></section>')
+
+    timeline = Template((TEMPLATE_DIR / "plate-versions.html").read_text(encoding="utf-8"))
+    (output / "plate-versions.html").write_text(timeline.substitute(rows="\n".join(rows)), encoding="utf-8")
+    return '<a href="plate-versions.html">Compare plate versions</a>'
 
 
 def read_comparisons(dataset, chart_names):
@@ -319,6 +353,7 @@ def build(dataset, output, repository, project=None):
         metadata=metadata,
         source=escape(source, quote=True),
         pattern_sources=source_metadata(dataset),
+        plate_versions=plate_versions(dataset, output),
         repository=escape(repository, quote=True),
         cards="\n".join(cards),
         pair_filter=pair_filter,
