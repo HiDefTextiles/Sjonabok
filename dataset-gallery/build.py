@@ -76,17 +76,22 @@ def plate_versions(dataset, output):
 
     def tile(version):
         preview = ""
+        download = ""
         if version["grid"]:
             source = dataset / "patterns/references" / version["grid"]
             destination = output / "plate-previews" / source.with_suffix(".png").name
             destination.parent.mkdir(exist_ok=True)
             convert_txt_to_png(source, destination, None, None)
+            text_grid = destination.with_suffix(".txt")
+            shutil.copyfile(source, text_grid)
+            txt_href = escape(text_grid.relative_to(output).as_posix(), quote=True)
+            download = f'<a class="plate-download" href="{txt_href}" download>Download TXT</a>'
             thumb = destination.relative_to(output).as_posix()
             preview = f'<img src="{escape(thumb, quote=True)}" alt="" loading="lazy" decoding="async">'
         label = f'{version["year"]} · {version["label"]}'
         href = escape(version["url"], quote=True)
         return (
-            f'<li><a href="{href}">{preview}<span>{escape(label)}</span></a></li>'
+            f'<li><a href="{href}">{preview}<span>{escape(label)}</span></a>{download}</li>'
         )
 
     rows = []

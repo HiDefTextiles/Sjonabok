@@ -92,3 +92,13 @@ nav + h2 { margin-top: 1.5rem; }
   object-fit: contain;
   margin-bottom: .35rem;
 }
+
+.plate-versions img {
+  image-rendering: pixelated;
+}
+
+.plate-download {
+  display: block;
+  margin-top: .25rem;
+  font-size: .85rem;
+}
