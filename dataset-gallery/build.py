@@ -94,7 +94,7 @@ def read_comparisons(dataset, chart_names):
     return comparisons
 
 
-def difference_preview(original, reference, offset, path, upper_section=None):
+def difference_preview(original, reference, offset, path, upper_section=None, crop_to_overlap=False):
     """Compare binary cells where the original and reference overlap."""
     scan = np.asarray(read_txt_to_matrix(original))
     target = np.asarray(read_txt_to_matrix(reference))
@@ -103,6 +103,8 @@ def difference_preview(original, reference, offset, path, upper_section=None):
 
     dy, dx = offset
     left, right = max(0, -dx), min(scan.shape[1], target.shape[1] - dx)
+    if crop_to_overlap and upper_section is not None:
+        raise ValueError(f"{original.stem}: overlap crop requires a single alignment")
     sections = [(0, scan.shape[0], dy)]
     if upper_section is not None:
         split, upper_dy = upper_section
@@ -125,6 +127,8 @@ def difference_preview(original, reference, offset, path, upper_section=None):
         display[top:bottom, left:right] = np.where(extra, 2, np.where(missed, 3, scan_cells))
         extra_count += int(extra.sum())
         missed_count += int(missed.sum())
+    if crop_to_overlap:
+        display = display[top:bottom, left:right]
     palette = [COLOR_PALETTE[i] for i in (0, 1, 2, 4, 5)]
     path.parent.mkdir(exist_ok=True)
     Image.fromarray(apply_color_palette(display, palette)).save(path)
@@ -164,20 +168,26 @@ def comparison_preview(original, preview, comparison, previews):
     if dy or dx or upper_section:
         if grid is None or not (dy and dx):
             raise ValueError(f"{name}: supply a reference grid and both alignment offsets")
+        crop_to_overlap = row.get("crop_to_overlap") == "true"
         difference_path = previews.parent / "difference-previews" / filename
         extra, missed = difference_preview(
-            original, grid, (int(dy), int(dx)), difference_path, upper_section=upper_section)
+            original, grid, (int(dy), int(dx)), difference_path,
+            upper_section=upper_section, crop_to_overlap=crop_to_overlap)
         version = sha256(difference_path.read_bytes()).hexdigest()[:12]
         preview = (f'<img src="difference-previews/{quote(filename)}?v={version}" '
                    'alt="Digitiser grid with differences from the reference" loading="lazy">')
         description = "Compared with the reference chart"
+        outside = '<span class="outside">Outside overlap</span>'
+        if crop_to_overlap:
+            description = "Scan excerpt aligned to the reference chart"
+            outside = ""
         if upper_section:
             description += " · Provisional two-section alignment"
         legend = (
             f'\n      <p class="difference-key">{description} · '
             f'<span class="extra">Extra filled ({extra})</span>'
             f'<span class="missed">Missed filled ({missed})</span>'
-            '<span class="outside">Outside overlap</span></p>'
+            f'{outside}</p>'
         )
     return f"""
   <div class="comparison">
