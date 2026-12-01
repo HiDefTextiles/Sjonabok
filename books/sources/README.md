@@ -160,3 +160,39 @@ original scan before splitting the source grid or adding a gallery comparison.
 When scores tie, the matcher lists a whole-grid match ahead of a contained
 window. This keeps a separately digitised motif ahead of its parent panel
 when both show the same cells.
+
+### Search cropped or noisy reconstructions
+
+Use `books/reconstruction_search.py` with OpenCV for a staged shape search.
+The manifest has one row per reconstruction region. Use its index or
+creator label to choose the region. A plate can have several regions.
+
+```csv
+id,grid,box,threshold
+plate-7-border,prepared/plate-7.npy,20 5 140 40,0.15
+plate-8,prepared/plate-8.txt,,
+```
+
+Grid paths are relative to the manifest. Use binary TXT or a two-dimensional
+NumPy array of sampled cell values. Crop coordinates are zero-based, with
+exclusive right and bottom bounds. An empty box searches the whole grid.
+
+```sh
+python books/reconstruction_search.py regions.csv candidates.csv \
+  --scans historic-grids/ --cache .cache/reconstructions
+```
+
+The quick pass samples wide and compact windows at half resolution and
+tests rotations, reflections, polarity changes, and modest scale changes.
+A strong candidate at native scale narrows the deeper search to a shortlist
+when its full-resolution cell agreement supports the coarse score. Otherwise
+the search expands over the full scan set. Use `--exhaustive` on a manifest
+of unresolved regions to sample more densely across all supplied charts.
+Additional `--scans` directories add other copies or editions.
+
+Scan outlines are computed once when needed. Identical windows can reuse
+scores within the run. The disk cache reuses a region's results for the
+same scan set, reconstruction cells, search settings, and OpenCV version.
+Candidate output includes both crop coordinates and full-resolution
+alignment when available. Similarity bands guide visual review. Confirm
+the design against the source before publishing a match.
