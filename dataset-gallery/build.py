@@ -223,9 +223,9 @@ def comparison_preview(original, preview, comparison, previews):
         if upper_section:
             description += " · Provisional two-section alignment"
         legend = (
-            f'\n      <p class="difference-key">{description} · '
-            f'<span class="extra">Extra filled ({extra})</span>'
-            f'<span class="missed">Missed filled ({missed})</span>'
+            f'\n      <p class="difference-key">{description}<br>'
+            f'<span class="extra">Extra filled ({extra})</span> '
+            f'<span class="missed">Missed filled ({missed})</span> '
             f'{outside}</p>'
         )
     badge = ""
