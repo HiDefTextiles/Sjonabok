@@ -240,3 +240,17 @@ sarpur: sarpur/sarpur.sqlite
 sarpur/sarpur.sqlite: sarpur/build_db.py sarpur/sources.py $(wildcard sarpur/*.csv) $(SOURCE_CSVS)
 	python3 sarpur/build_db.py $@
 .PHONY: sarpur
+
+# Staged matching of prepared reconstruction regions against historical grids.
+MATCH_PYTHON ?= python3
+MATCH_MANIFEST ?= regions.csv
+MATCH_SCAN_DIR ?= $(BOOKS_DIR)
+MATCH_OUTPUT ?= candidates.csv
+MATCH_CACHE ?= .cache/reconstructions
+MATCH_FLAGS ?=
+
+match-reconstructions:
+	$(MATCH_PYTHON) books/reconstruction_search.py "$(MATCH_MANIFEST)" "$(MATCH_OUTPUT)" \
+	  --scans "$(MATCH_SCAN_DIR)" --cache "$(MATCH_CACHE)" $(MATCH_FLAGS)
+
+.PHONY: match-reconstructions

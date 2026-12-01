@@ -196,3 +196,14 @@ same scan set, reconstruction cells, search settings, and OpenCV version.
 Candidate output includes both crop coordinates and full-resolution
 alignment when available. Similarity bands guide visual review. Confirm
 the design against the source before publishing a match.
+
+The equivalent Make target runs the same cached matcher.
+
+```sh
+make match-reconstructions MATCH_MANIFEST=regions.csv \
+  MATCH_SCAN_DIR=historic-grids MATCH_OUTPUT=candidates.csv
+```
+
+Use `MATCH_CACHE` to choose a persistent cache directory and
+`MATCH_FLAGS='--exhaustive --scans alternate-grids'` to search more densely
+and add another edition. Use `MATCH_PYTHON` to select an interpreter.
