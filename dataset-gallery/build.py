@@ -243,14 +243,14 @@ def comparison_preview(original, preview, comparison, previews):
     return f"""
   <div class="comparison">
     <figure>
-      <figcaption>Digitiser output · <a href="{scan_url}">{scan_label}</a></figcaption>
-      <div class="preview">{preview}</div>{legend}
+      <div class="preview">{preview}</div>
+      <figcaption>Digitiser output · <a href="{scan_url}">{scan_label}</a>{legend}</figcaption>
     </figure>
     <figure>
-      <figcaption>{reference_label} · <a href="{reference_url}">View source</a>{index_link}</figcaption>{badge}
       {f'<div class="preview">{reference}</div>' if reference else ''}
+      <figcaption>{reference_label} · <a href="{reference_url}">View source</a>{index_link}</figcaption>
     </figure>
-  </div>"""
+  </div>{badge}"""
 
 
 def build(dataset, output, repository, project=None):
