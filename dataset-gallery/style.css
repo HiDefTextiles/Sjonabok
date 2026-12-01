@@ -60,7 +60,14 @@ input[name="chart-filter"]:focus-visible + label { outline: 2px solid var(--blue
 .difference-key span {
   display: inline-block;
   margin-right: .65rem;
-  border-bottom: .15em solid var(--cell);
+}
+.difference-key span::before {
+  display: inline-block;
+  content: "";
+  width: .7em;
+  height: .7em;
+  margin-right: .25em;
+  background: var(--cell);
 }
 .difference-key .extra { --cell: #d61f69; }
 .difference-key .missed { --cell: #2dd2c0; }
