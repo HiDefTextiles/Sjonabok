@@ -5,16 +5,15 @@ Runs the real readers (books/digitise.py, books/woodcut.py) on two Met
 Open Access scans (public domain, CC0) and draws each step on a crop of the
 scan: the chart found on the page, the grid fitted to it, and the cells read
 as filled, then the finished 0/1 chart. The charts it reads are checked
-against the committed ones in patterns/books, so the pictures show exactly
-what the gallery holds.
+against the committed ones in the dataset repositories
+(data/<id>/patterns/books), so the pictures show exactly what the gallery
+holds.
 
     python3 gallery/scripts/reading_examples.py SCANS_DIR OUT_DIR
 
 SCANS_DIR holds the scans by book, e.g. SCANS_DIR/sib1597/DP363485.webp
 (books/fetch.py gets them). Writes small WebP files to OUT_DIR.
 """
-import csv
-import os
 import sys
 from pathlib import Path
 
@@ -26,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "books"))
 import digitise   # noqa: E402
 import woodcut    # noqa: E402
+from datasets import BookDatasets   # noqa: E402
 
 BLUE = (16, 9, 159)       # HI blue
 PINK = (214, 31, 105)     # HI pink
@@ -45,32 +45,28 @@ class Example:
         self.page_path = Path(scans) / book / f"{image}.webp"
         self.chart = chart
         # the reader's own output: the stored chart with any symmetry edits
-        # (books/corrections.csv, books/slips.py) put back to the value read
-        stored = (ROOT / "patterns" / "books" / f"{chart}.txt").read_text()
+        # (data/<id>/books/corrections.csv, books/slips.py) put back to the
+        # value read
+        data = BookDatasets().of(chart)
+        stored = (data.patterns / f"{chart}.txt").read_text()
         m = np.array([[int(ch) for ch in line] for line in stored.split()])
         self.slips = []
-        path = ROOT / "books" / "corrections.csv"
-        if path.exists():
-            for r in csv.DictReader(open(path)):
-                if r["chart"] == chart and r["status"] == "applied":
-                    i, j = int(r["row"]), int(r["col"])
-                    m[i, j] = int(r["read"])
-                    self.slips.append((i, j, int(r["proposed"])))
+        for r in data.corrections().rows:
+            if r["chart"] == chart and r["status"] == "applied":
+                i, j = int(r["row"]), int(r["col"])
+                m[i, j] = int(r["read"])
+                self.slips.append((i, j, int(r["proposed"])))
         self.stored = stored
         self.expected = "\n".join("".join(map(str, row)) for row in m) + "\n"
 
     def check(self, cells):
-        """The reading must equal the chart in patterns/books. Until the
-        charts are re-read on the bent grid (books/sources/lattice.py), the
-        cells that differ are reported; STRICT=1 makes that an error."""
+        """The reading must equal the committed chart (make reread brings
+        the charts up to date with the reader)."""
         text = "\n".join("".join(map(str, row)) for row in cells) + "\n"
         if text != self.expected:
             exp = np.array([[int(ch) for ch in line] for line in self.expected.split()])
             n = int((exp != cells).sum()) if exp.shape == cells.shape else "shape"
-            msg = f"{self.chart}: reader output differs from patterns/books ({n} cells)"
-            if os.environ.get("STRICT") == "1":
-                raise SystemExit(msg)
-            print("warning:", msg)
+            raise SystemExit(f"{self.chart}: reader output differs from data/*/patterns/books ({n} cells); run make reread")
 
     @staticmethod
     def save(img, path, width=None, lossless=False):

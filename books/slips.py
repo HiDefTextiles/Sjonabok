@@ -8,13 +8,16 @@ the symmetries that almost hold, gather each cell with all the cells the
 symmetries map it to (its orbit), and where a clear majority of the orbit
 disagrees with the cell, the cell is a likely reading slip and the majority
 value is the proposed edit. This is a reading correction, not a design
-choice: the original is kept in books/corrections.csv (column `read`).
+choice: the original is kept in the chart's dataset repository, in
+data/<id>/books/corrections.csv (column `read`).
 
-    python3 books/slips.py find   [charts...]   # -> books/corrections.csv
-    python3 books/slips.py apply                # edit patterns/books
+    python3 books/slips.py find   [charts...]   # -> data/<id>/books/corrections.csv
+    python3 books/slips.py apply                # edit data/<id>/patterns/books
     python3 books/slips.py revert               # put the read values back
 
 `make slips` runs find + apply. Charts with no clear symmetry are skipped.
+The charts and their corrections are committed in the dataset repositories
+(books/datasets.py), never in Sjonabok.
 """
 import csv
 import sys
@@ -23,10 +26,8 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[1]
-CHARTS = ROOT / "patterns" / "books"
-CSV = ROOT / "books" / "corrections.csv"
-FIELDS = ["chart", "row", "col", "read", "proposed", "orbit", "agree", "symmetries", "status"]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from datasets import BookDatasets   # noqa: E402
 
 
 class Symmetry:
@@ -136,18 +137,27 @@ class SlipFinder:
 
 
 class Corrections:
-    """books/corrections.csv: one row per edited cell, original value kept."""
+    """data/<id>/books/corrections.csv of every book repository: one row per
+    edited cell, original value kept. Each chart's rows live in the
+    repository that holds the chart."""
 
-    def __init__(self, path=CSV):
-        self.path = path
-        self.rows = list(csv.DictReader(open(path))) if path.exists() else []
+    def __init__(self, sets=None):
+        self.sets = sets or BookDatasets()
+        self.tables = {d.id: d.corrections() for d in self.sets}
+
+    @property
+    def rows(self):
+        return [r for t in self.tables.values() for r in t.rows]
 
     def replace(self, charts, rows):
-        self.rows = [r for r in self.rows if r["chart"] not in charts] + rows
-        with open(self.path, "w", newline="") as f:
-            wr = csv.DictWriter(f, FIELDS, lineterminator="\n")
-            wr.writeheader()
-            wr.writerows(self.rows)
+        for d in self.sets:
+            t = self.tables[d.id]
+            new = [r for r in rows if self.sets.of(r["chart"]) is d]
+            kept = [r for r in t.rows if r["chart"] not in charts]
+            if len(kept) == len(t.rows) and not new:
+                continue                    # none of its charts were checked
+            t.rows = kept + new
+            t.save()
 
     def edit(self, column):
         by_chart = {}
@@ -155,7 +165,9 @@ class Corrections:
             if r["status"] == "applied":
                 by_chart.setdefault(r["chart"], []).append(r)
         for chart, rows in by_chart.items():
-            p = CHARTS / f"{chart}.txt"
+            p = self.sets.chart_path(chart)
+            if not p.exists():              # not published (redo, archived)
+                continue
             m = SlipFinder.load(p)
             other = "read" if column == "proposed" else "proposed"
             for r in rows:
@@ -165,7 +177,9 @@ class Corrections:
                     m[i, j] = int(r[column])
                 else:
                     print(f"{chart}: cell {i},{j} changed since the check, run `find` again")
-            p.write_text("\n".join("".join(map(str, row)) for row in m) + "\n")
+            text = "\n".join("".join(map(str, row)) for row in m) + "\n"
+            if p.read_text() != text:
+                p.write_text(text)
         return len(by_chart)
 
 
@@ -173,12 +187,12 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "find"
     corr = Corrections()
     if cmd == "find":
-        names = sys.argv[2:] or sorted(p.stem for p in CHARTS.glob("*.txt"))
+        names = sys.argv[2:] or corr.sets.published()
         # never look for slips in a chart that already has edits applied
         corr.edit("read")
         found = []
         for name in names:
-            f = SlipFinder(name, SlipFinder.load(CHARTS / f"{name}.txt"))
+            f = SlipFinder(name, SlipFinder.load(corr.sets.chart_path(name)))
             f.find_symmetries()
             s = f.slips()
             found += s
@@ -188,7 +202,7 @@ def main():
         ok = [r for r in found if r["status"] == "applied"]
         print(f"{len(ok)} slips to edit in {len({r['chart'] for r in ok})} charts, "
               f"{len(found) - len(ok)} cells in {len({r['chart'] for r in found}) - len({r['chart'] for r in ok})} charts to review"
-              f" -> {CSV.relative_to(ROOT)}")
+              f" -> data/*/books/corrections.csv")
     elif cmd == "apply":
         print(f"edited {corr.edit('proposed')} charts")
     elif cmd == "revert":
