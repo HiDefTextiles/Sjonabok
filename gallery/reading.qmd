@@ -141,8 +141,8 @@ all fool it. Every chart from a printed book is therefore laid over its scan, li
 pictures above, and checked by eye before it goes into the gallery. Charts that read well are
 marked *good*, charts that may have a few wrong squares *fair*, and plates the reader cannot yet
 handle (several symbols, heavy shading or bad printing) are left out until they get their own
-translator. The list is in
-[`books/charts.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/charts.csv).
+translator. The list is in `books/charts.csv` in each book's dataset repository, for
+Sibmacher in [`sjonabok-data-sib1597`](https://github.com/HiDefTextiles/sjonabok-data-sib1597/blob/main/books/charts.csv).
 
 ## More than two kinds of square
 
@@ -173,10 +173,10 @@ in at least 95% of its squares. Then we compare each square with all the squares
 match it to. When three out of four or more of those squares disagree with it, it is taken as a
 reading slip and changed to agree with them.
 
-![Part of Sibmacher's band before (left) and after (right) the symmetry check. The squares outlined in orange were changed. Most lie along an ink flaw running down the plate.](img/reading/sib1597-slips.webp){fig-alt="Two copies of the same enlarged piece of the band with filled squares in pink. On the right, about ten squares in one column are outlined in orange where the reading was changed."}
+![Part of Sibmacher's band before (left) and after (right) the symmetry check. The squares outlined in orange were changed; they lie beside an ink flaw running down the plate. Since the grid follows the bends of the print, few squares here need the check.](img/reading/sib1597-slips.webp){fig-alt="Two copies of the same enlarged piece of the band with filled squares in pink. On the right, three squares near one column are outlined in orange where the reading was changed."}
 
-The edits are listed one by one in
-[`books/corrections.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/corrections.csv)
+The edits are listed one by one in `books/corrections.csv` in the book's dataset repository
+(for Sibmacher [`sjonabok-data-sib1597`](https://github.com/HiDefTextiles/sjonabok-data-sib1597/blob/main/books/corrections.csv))
 with the value that was read, so they can always be undone. A chart with many disagreeing squares
 is not edited. It is marked for review, because there the "symmetry" may not really be part of
 the design. The check is
