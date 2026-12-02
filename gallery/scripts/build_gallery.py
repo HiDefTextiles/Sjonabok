@@ -10,7 +10,7 @@ A band listed in patterns/repeats.csv with status "unit" is stored as one
 repeat unit; its type and repeat come from the manifest, and its images
 show the unit repeated a few times.
 
-A motif listed in patterns/lattices.csv is a piece cut out of an all-over
+A motif listed in gallery/lattices.csv is a piece cut out of an all-over
 pattern (often a diamond turned 45°); the gallery repeats it on that lattice
 so the stitches run on across the joins, instead of with a spacer.
 
@@ -101,6 +101,7 @@ BOOKS = read_books()
 # and "*" takes every country no other row names. Adding or splitting a tab
 # is a change to that file only.
 REGIONS_CSV = Path(__file__).resolve().parents[1] / "regions.csv"
+LATTICES_CSV = Path(__file__).resolve().parents[1] / "lattices.csv"   # extract_lattices.py
 
 
 def read_regions(path=REGIONS_CSV):
@@ -601,7 +602,7 @@ class Gallery:
         for d in extra:                       # e.g. patterns/books, patterns/colour
             paths += sorted(p for p in Path(d).glob("*.txt") if "." not in p.stem)   # not <chart>.marks.txt
         self.patterns = [Pattern(p, units.get(p.stem)) for p in paths]
-        lattices = self.read_lattices(Path(txt_dir).parent / "lattices.csv")
+        lattices = self.read_lattices(LATTICES_CSV)
         for p in self.patterns:
             p.lattice = lattices.get(p.id)
         if alphabets:

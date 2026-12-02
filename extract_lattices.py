@@ -1,13 +1,15 @@
 """Find the seamless repeat of every motif that is cut out of an all-over pattern.
 
-    python3 extract_lattices.py patterns/lattices.csv patterns/min patterns/colour patterns/books
+    python3 extract_lattices.py gallery/lattices.csv patterns/min patterns/colour patterns/books
     (or: make lattices)
 
 Some motif charts are a piece of an all-over pattern, often a diamond turned
 45° (thjmsth_116_622). Tiled on their bounding box they break at every join;
 their copies belong on the pattern's own lattice (see
 pattern_processing/motif_lattice.py). The search takes a few seconds per
-such chart, so its result is committed and the gallery reads it.
+such chart, so its result is committed here (gallery/lattices.csv, not a
+dataset file) and the gallery reads it. Run it on the assembled charts
+(`make patterns`) and again when charts change.
 
 Output (committed): one row per motif chart that has a seamless lattice:
     name    file name without .txt

@@ -28,6 +28,28 @@ This project acknowledges the following institutions for their invaluable resour
 - **Heimilisiðnaðarfélagið (Icelandic Home Crafts Association)**
 - **Listaháskóli Íslands (Iceland University of the Arts)**
 - **Þjóðminjasafnið (The National Museum of Iceland)**
+## Where the charts live
+
+Every chart is kept in its own **dataset repository**, `HiDefTextiles/sjonabok-data-<id>`: ten for
+the Icelandic manuscripts and one per printed European book. They are git submodules of this
+repository under `data/<id>`. This repository holds only the code. Correct or add a chart in its
+dataset repository, then move the submodule pointer here.
+
+```
+git clone https://github.com/HiDefTextiles/Sjonabok
+git submodule update --init      # not --recursive: each dataset repo has this repo as its submodule
+make patterns                    # copy the charts into patterns/ (git-ignored working copy)
+make eps EPS_FROM=<folder>       # optional, local only: put the 2009 CD's EPS originals in data/<id>/eps/
+```
+
+`patterns/` is built by `assemble_patterns.py` and laid out as before (`min/`, `colour/`,
+`alphabets/`, `books/`, `repeats.csv`, `seeds.csv`, `near.csv`), so the tools below still read it.
+Do not edit it: `make patterns` overwrites it. Charts written there by `make repeats`, `make seeds` or
+`make marks` must be copied to their dataset repository to be kept. A book chart is included only
+when its book is in `books/books.csv` and its name is `<code>_<plate>[_p<n>]`; the script lists
+what it skipped. The EPS originals are never committed (`*.eps` is ignored, and `eps/` is excluded
+inside each dataset checkout).
+
 ## Requirements
 
 The project uses a simple Python program for converting the patterns. The required packages are listed in the `requirements.txt` file.
@@ -47,7 +69,7 @@ use `--help` to see the options for each program. To convert all files in a fold
 make init
 make all 
 ```
-Note, you might need to rename the path of the `EPS_DIR` folder in the Makefile.
+`make txt` converts every EPS in `data/*/eps/` into `patterns/txt/`.
 
 ## Gallery website
 The `gallery/` folder holds a [Quarto](https://quarto.org) website for browsing and inspecting the patterns,
@@ -69,11 +91,11 @@ committed. `gallery/scripts/sync-theme.sh` refreshes the shared styles from the 
 ### Charts in the repository
 
 <!-- counts -->
-The gallery shows **751** charts from *Íslensk sjónabók*: 600 one-mark charts (`patterns/min/`), 101 multi-mark charts from 43 pages (`patterns/colour/`) and 50 alphabet sheets (`patterns/alphabets/`, 50 of them are fonts). Another 1067 charts from 24 printed European books (`patterns/books/`) are work in progress, hidden unless the *Work in progress* switch is on.
+The gallery shows **751** charts from *Íslensk sjónabók*: 600 one-mark charts (`patterns/min/`), 101 multi-mark charts from 43 pages (`patterns/colour/`) and 50 alphabet sheets (`patterns/alphabets/`, 50 of them are fonts). Another 1106 charts from 25 printed European books (`patterns/books/`) are work in progress, hidden unless the *Work in progress* switch is on.
 <!-- /counts -->
 
-Only what cannot be rebuilt is committed: `patterns/min/` and `patterns/repeats.csv`, and the
-colour charts and alphabet sheets described below (`patterns/colour/`, `patterns/alphabets/`).
+These folders are assembled from the dataset repositories (see *Where the charts live*); there the
+same files sit in `patterns/books/` and `provenance/` of each manuscript's repository.
 
 - `patterns/min/<name>.txt` has one file per one-mark pattern. A border band whose chart is an exact
   repeat is stored as **one repeat unit**; every other chart (motifs, and bands that do not repeat
@@ -84,18 +106,19 @@ colour charts and alphabet sheets described below (`patterns/colour/`, `patterns
   `close` is how many columns of the unit's start to add after whole units so the strip mirrors
   exactly end to end (0 or 1; empty when the band has no mirror), for frame sides that meet the
   corners the same way.
-- `patterns/lattices.csv` lists the motifs that are a piece cut out of an all-over pattern (often a
-  diamond turned 45°, e.g. `thjmsth_116_622`): `name, step, shift, drop`. Copies repeat `step` cells
-  apart across, and each next row of copies moves `shift` across and `drop` down, measured on the chart
-  with its empty margin cut off; where copies overlap they carry the same marks. The gallery's repeat
-  view uses it, so the stitches run on across the joins. `make lattices` rebuilds it
-  (`extract_lattices.py`, `pattern_processing/motif_lattice.py`).
 - `patterns/txt/` holds the full charts as digitised from the book. It is git-ignored; `make originals`
   restores it from git history, and `make repeats` rebuilds `patterns/min` and the manifest from it.
 
 A unit is cut so that a border clipped at unit edges ends cleanly: no stray dots (pieces of 4 cells
 or fewer) at either end, then ends that mirror each other (see `close`), then as few links between
 filled cells cut as possible, then the lightest edge columns. Whole units therefore fit edge to edge, e.g. in a frame. PNGs, thumbnails and the gallery data are generated by `make` or the Action.
+
+`gallery/lattices.csv` (committed in this repository, not a dataset file) lists the motifs that are a piece cut out of an all-over pattern (often a
+diamond turned 45°, e.g. `thjmsth_116_622`): `name, step, shift, drop`. Copies repeat `step` cells
+apart across, and each next row of copies moves `shift` across and `drop` down, measured on the chart
+with its empty margin cut off; where copies overlap they carry the same marks. The gallery's repeat
+view uses it, so the stitches run on across the joins. `make lattices` rebuilds it from the assembled charts
+(`extract_lattices.py`, `pattern_processing/motif_lattice.py`); rerun it when charts change.
 
 ### Charts with several kinds of mark (`patterns/colour/`)
 
@@ -106,7 +129,7 @@ these pages were left out of `patterns/min` until now. `convert_marks.py` reads 
 the marks apart (`pattern_processing/eps_marks.py`):
 
 ```
-python3 convert_marks.py images-multi/eps patterns/colour --review marks-review.png
+make marks   # gathers the EPS pages in patterns/colour/pages.csv from data/*/eps/
 make marks          # the same, with the EPS folder in MARKS_EPS_DIR
 ```
 
