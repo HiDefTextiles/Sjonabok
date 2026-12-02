@@ -76,6 +76,17 @@ def woodcut_page(m, path):
     cv2.imwrite(str(path), img)
 
 
+def bend_page(path, out, amount):
+    """The page as an old print lies: the grid sheared and bowed by up to
+    amount pixels, slowly along the lines (cv2.remap of a smooth field)."""
+    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+    h, w = img.shape
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    dx = amount * (yy / h - 0.5) * 2 + 0.4 * amount * np.sin(np.pi * xx / w)    # vertical lines lean
+    dy = 0.6 * amount * np.sin(np.pi * xx / w) - 0.4 * amount * (xx / w)         # horizontal lines bow
+    cv2.imwrite(str(out), cv2.remap(img, xx + dx, yy + dy, cv2.INTER_LINEAR, borderValue=235))
+
+
 def drawing_page(path):
     img = np.full((500, 500), 235, np.uint8)
     cv2.circle(img, (250, 250), 150, 30, 3)          # outline of a disc, 300 px across
@@ -249,6 +260,33 @@ def main():
     ch2 = open_source(tmp / "marks.png", layout="marks", colours="+=1").charts()
     good &= check("marks: colours option overrides the table",
                   bool(ch2) and (ch2[0].cells[ch2[0].layers["marks"] == "+"] == 1).all())
+
+    # bent grids (lattice.py): lines that lean and bow by up to ~0.6 pitch
+    # push the straight lines into the cells; the fitted lattice follows them
+    from sources.ruled import GridRegion
+    from sources.woodcut import WoodcutGrid
+    m = known(30, 40)
+    ruled_page(m, tmp / "ruled2.png")
+    bend_page(tmp / "ruled2.png", tmp / "ruled_bent.png", 0.6 * PR)
+    acc = {}
+    for bend in (False, True):
+        GridRegion.bend = bend
+        ch = open_source(tmp / "ruled_bent.png", layout="ruled").charts()
+        acc[bend] = (ch[0].cells == m).mean() if ch and ch[0].cells.shape == m.shape else 0
+    GridRegion.bend = True
+    good &= check(f"ruled, bent grid: lattice reads {acc[True]:.1%} (straight lines {acc[False]:.1%})",
+                  acc[True] >= 0.99 and acc[True] > acc[False])
+    m = known(24, 40); m[[0, -1], :] = 0; m[:, [0, -1]] = 0
+    woodcut_page(m, tmp / "wood2.png")
+    bend_page(tmp / "wood2.png", tmp / "wood_bent.png", 0.6 * P)
+    for bend in (False, True):
+        WoodcutGrid.bend = bend
+        ch = open_source(tmp / "wood_bent.png", layout="woodcut").charts()
+        big = max(ch, key=lambda c: c.cells.size) if ch else None
+        acc[bend] = (big.cells == m).mean() if big is not None and big.cells.shape == m.shape else 0
+    WoodcutGrid.bend = True
+    good &= check(f"woodcut, bent grid: lattice reads {acc[True]:.1%} (straight lines {acc[False]:.1%})",
+                  acc[True] >= 0.99 and acc[True] >= acc[False])
 
     drawing_page(tmp / "draw.png")
     ch = open_source(tmp / "draw.png", layout="drawing", cells=30).charts()

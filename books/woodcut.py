@@ -56,7 +56,7 @@ def check_image(light, grid, bands, path):
     deskewed block, bands boxed."""
     import cv2
     img = cv2.cvtColor((light * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
-    paint_cells(img, grid.cells, grid.margin, grid.xs, grid.ys)
+    paint_cells(img, grid.cells, grid.margin, grid.xs, grid.ys, lattice=getattr(grid, "lattice", None))
     for i, (a, b, l, r) in enumerate(bands, 1):
         cv2.rectangle(img, (grid.xs[l], grid.ys[a]), (grid.xs[r], grid.ys[b]), (200, 120, 0), 2)
         cv2.putText(img, f"b{i} {b - a}x{r - l}", (grid.xs[l] + 4, grid.ys[a] + 18),

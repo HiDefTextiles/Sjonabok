@@ -93,12 +93,63 @@ main.content:has(#gallery) {
   &.empty { opacity: 0.4; }
 }
 
+// look-alike family chips carry a small example chart
+.family-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  img { width: 22px; height: 22px; object-fit: contain; image-rendering: pixelated; background: $hi-white; }
+}
+
+// look-alike order: a family's first tile carries its name
+.tile.family-start { position: relative; border-left: 3px solid $hi-pink; }
+.tile.family-start::before {
+  content: attr(data-family);
+  position: absolute; top: 2px; left: 4px;
+  font-size: 0.7rem; font-weight: 600; color: $hi-pink;
+}
+
+@mixin range-thumb {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: $hi-blue;
+  pointer-events: auto;
+  cursor: grab;
+}
+
 .ranges .range {
   display: grid;
   margin-top: 0.55rem;
   .lbl { font-size: 0.8rem; }
   output { font-weight: 700; color: $hi-blue; }
-  input[type=range] { width: 100%; accent-color: $hi-blue; height: 1.1rem; }
+  .range-track {
+    position: relative;
+    height: 1.5rem;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: calc(50% - 2px) 9px auto;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, $hi-panel var(--lower), $hi-blue var(--lower), $hi-blue var(--upper), $hi-panel var(--upper));
+    }
+  }
+  input[type=range] {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    background: transparent;
+    pointer-events: none;
+    &:focus { z-index: 1; }
+    &::-webkit-slider-thumb { appearance: none; @include range-thumb; }
+    &::-moz-range-thumb { @include range-thumb; }
+  }
 }
 
 // ── Results ──────────────────────────────────────────────────────────────────
@@ -212,6 +263,7 @@ dialog.detail {
 
   .d-canvas {
     overflow: auto;
+    canvas { cursor: pointer; }
     max-height: 68vh;
     background: $hi-paper;
     border: 1px solid $hi-panel;

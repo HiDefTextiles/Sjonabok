@@ -65,7 +65,11 @@ page numbers and margins are not. That finds the two bands. The page is also str
 little, because no page lies perfectly flat under the camera.
 
 **2. Find the grid.** The ruled lines repeat at an even spacing, and the squares are square. Once the spacing is known, the lines are followed one by one across the band, so a
-small stretch in the paper does not throw the count off.
+small stretch in the paper does not throw the count off. Old printed lines are not perfectly
+straight either: a plate can be ruled a little crooked and the paper stretches unevenly, so a
+line can wander by a third of a square from one end of the band to the other. So each line is
+then followed along its own length too, and allowed to bend gently where the print bends. The
+squares are read on this bent grid, and the pictures below draw that same grid.
 
 **3. Read each square.** We look only at the middle of every square, away from the ruled lines,
 and ask: is there ink here? Inked squares become 1, empty squares 0. The line between "inked"
@@ -109,7 +113,9 @@ left the pattern standing as black wood and cut away the empty squares, so on pa
 is black and the background is a field of small white squares. No grid lines are printed at all.
 
 A ruled-grid reader would be lost here, so this book has its own small translator. It finds the
-white squares first, measures how far apart they are, and lays the grid through them. Then a dark
+white squares first, measures how far apart they are, and lays the grid through them, letting it
+bend where the block or the paper does, so that every white square sits in the middle of its
+square of the grid. Then a dark
 square is 1 and a white one is 0. Woodblocks print unevenly, so each square is compared with the
 lightest and darkest squares around it rather than with one rule for the whole page. Everything after that is shared: the result is the same kind
 of chart, with the same kind of label.
