@@ -165,12 +165,18 @@ def otsu(scores):
     return t / 255
 
 
-def paint_cells(img, cells, margin, xs, ys, x0=0, y0=0, unsure=0.05):
-    """Filled cells tinted red, near-threshold empty cells outlined orange."""
+def paint_cells(img, cells, margin, xs, ys, x0=0, y0=0, unsure=0.05, lattice=None):
+    """Filled cells tinted red, near-threshold empty cells outlined orange.
+    With a lattice (lattice.py) each cell is drawn where it was read."""
+    if lattice is not None:
+        L, R, T, B = lattice.cell_bounds()
     for r in range(cells.shape[0]):
         for c in range(cells.shape[1]):
-            a, b = x0 + xs[c], x0 + xs[c + 1]
-            t, u = y0 + ys[r], y0 + ys[r + 1]
+            if lattice is not None:
+                a, b, t, u = x0 + L[r, c], x0 + R[r, c], y0 + T[r, c], y0 + B[r, c]
+            else:
+                a, b = x0 + xs[c], x0 + xs[c + 1]
+                t, u = y0 + ys[r], y0 + ys[r + 1]
             if cells[r, c]:
                 sub = img[t + 2:u - 1, a + 2:b - 1]
                 sub[:] = (0.45 * sub + 0.55 * np.array([40, 40, 230])).astype(np.uint8)

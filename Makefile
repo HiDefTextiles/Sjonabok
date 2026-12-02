@@ -204,7 +204,11 @@ seeds-sheet: $(SEEDS)
 # ── Scan readers (books/sources/) and the C++ sub-motif matcher (cpp/) ──────
 # make sources-test    : read drawn test pages in every layout (no scans needed)
 # make sources-check   : re-read every scan in books/scans with the PR #46
-#                        readers and the current ones; outputs must be identical
+#                        readers and the current ones (straight lines,
+#                        SOURCES_BEND=0); outputs must be identical
+# make lattice-report  : every scan in books/scans read on straight lines and on
+#                        the bent lattice: cells that change, per chart
+#                        (books/lattice_report.csv, git-ignored)
 # make submotif        : build cpp/submotif (command line + Python module)
 # make submotif-test   : C++ against books/travel.py (pieces, iou, pairs)
 # make similarity      : every pair of similar whole figures across all charts
@@ -216,6 +220,9 @@ sources-test:
 
 sources-check:
 	books/sources/regress.sh
+
+lattice-report:
+	python3 -W ignore books/sources/lattice_report.py books/lattice_report.csv
 
 submotif:
 	$(MAKE) -C $(SUBMOTIF)
@@ -229,7 +236,7 @@ books/similarity/pairs.csv: $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)
 
 similarity: books/similarity/pairs.csv
 
-.PHONY: sources-test sources-check submotif submotif-test similarity
+.PHONY: sources-test sources-check lattice-report submotif submotif-test similarity
 
 # ── Sarpur records (sarpur.is) ──────────────────────────────────────────────
 # sarpur/*.csv are committed; make sarpur rebuilds sarpur/sarpur.sqlite, which
