@@ -125,7 +125,9 @@ On every change to the repository a GitHub Action:
 2. measures each one (size, density, symmetry, repeat, separate pieces, longest float) and
    sorts it into a type: border band, narrow edging, rosette / star, motif or vertical band,
 3. draws PNG images in the colours of the University of Iceland
-   ([HÍ palette](https://honnun.hi.is/)): HI blue on a transparent background,
+   ([HÍ palette](https://honnun.hi.is/)): HI blue on a transparent background; vertical borders
+   are drawn turned a quarter so they lie flat like the other bands (the chart files keep the
+   book's orientation, and *Turned* in the zoom view shows a chart as drawn),
 4. renders this site with [Quarto](https://quarto.org/) and publishes it on GitHub Pages.
 
 You can run the same steps locally with `make gallery` (or `make gallery-preview`). The measures
@@ -331,6 +333,9 @@ way to browse, not as a classification.
    small deductions when the overall shape (width to height of the unit) or the share of filled
    cells differs, and a small bonus for the same family (bands with bands, motifs with motifs).
 4. **Result.** The eight highest scores are shown.
+
+Subjects (bird, flower, deer and so on) are not guessed from this list. They are set by a person,
+with the computer only sorting the charts into piles to review; see [Methods](methods.qmd).
 
 Known limits: the repeat length itself is not compared, so a small unit and a large unit with
 the same outline look alike; the 16 × 16 picture loses fine detail; and a filled/empty swap of the

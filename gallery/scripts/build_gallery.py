@@ -48,6 +48,7 @@ from PIL import Image
 
 # Reuse the palette of the existing converter so there is one source of truth.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from facets import Facets, LABELS as FACET_LABELS  # noqa: E402
 from pattern_processing.pattern_to_png import COLOR_PALETTE  # noqa: E402
 from pattern_processing.repeat_unit import RepeatUnit, find_period  # noqa: E402
 from pattern_processing.motif_lattice import Lattice  # noqa: E402
@@ -113,6 +114,24 @@ def read_regions(path=REGIONS_CSV):
 
 
 REGIONS = read_regions()
+
+# Vertical borders are shown turned a quarter (top of the chart to the left,
+# so it reads left to right as it read top to bottom). Only the images and
+# the zoom view turn; the chart files keep the book's orientation. A
+# vertical band that repeats is turned by default; gallery/turned.csv
+# (id,turn,note) turns other charts (turn=1, e.g. a plate of vertical strips)
+# or keeps one upright (turn=0).
+TURNED_CSV = Path(__file__).resolve().parents[1] / "turned.csv"
+
+
+def read_turned(path=TURNED_CSV):
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["id"]: r["turn"].strip() == "1" for r in csv.DictReader(f)}
+
+
+TURNED = read_turned()
 
 
 def country_of(source):
@@ -181,6 +200,21 @@ POINT_NAMES = {
     "C1": "no symmetry",
 }
 
+# Subjects (bird, flower, ...) reviewed by a person; see analysis/subjects
+# and the gallery's Methods page. Charts not reviewed yet get no subject.
+SUBJECTS_CSV = Path(__file__).resolve().parents[2] / "analysis" / "subjects" / "subjects.csv"
+VOCABULARY_CSV = SUBJECTS_CSV.with_name("vocabulary.csv")
+GROUPS_CSV = SUBJECTS_CSV.with_name("groups.csv")
+FAMILIES_CSV = SUBJECTS_CSV.with_name("families.csv")
+
+
+def read_rows(path):
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
 NAME_RE = re.compile(r"^(?P<source>.+?)_(?P<number>\d+)(?:_p(?P<part>\d+))?$")
 
 
@@ -202,6 +236,7 @@ class Pattern:
         # a unit keeps its empty edge columns: they belong to the repeat
         self.trim = self.matrix if unit_row else self.trimmed(self.matrix)
         self.display = self.matrix     # what the images show
+        self.turned = False            # images turned a quarter (see TURNED_CSV)
         m = NAME_RE.match(self.id)
         self.source = m["source"] if m else self.id
         self.number = int(m["number"]) if m else 0
@@ -249,6 +284,7 @@ class Pattern:
             self.measure_motif(t)
         if self.kind == "motif" and self.point == "D4" and 0.8 <= w / h <= 1.25:
             self.kind = "rosette"
+        self.turn()
         self.pieces = self.count_pieces(t)
         self.float_fg = self.longest_run(t, 1)
         self.float_bg = self.longest_run(t, 0)
@@ -269,7 +305,16 @@ class Pattern:
         self.pieces = self.count_pieces(self.matrix)
         self.float_fg = self.longest_run(band, 1)
         self.float_bg = self.longest_run(band, 0)
+        self.turn()
         return self
+
+    def turn(self):
+        """Show a vertical border lying down: a vertical band that repeats,
+        unless gallery/turned.csv says otherwise. One-off upright ornaments
+        (a flower stem) and tall plates of stacked horizontal bands stay
+        as drawn."""
+        default = self.kind == "vertical band" and self.repeats()
+        self.turned = TURNED.get(self.id, default)
 
     @staticmethod
     def classify_shape(h, w):
@@ -435,6 +480,8 @@ class Pattern:
         palette = np.array(pal or COLOR_PALETTE, dtype=np.uint8)
         shown = self.colours if self.display is self.matrix else self.display
         img = palette[shown]
+        if self.turned:
+            img = np.rot90(img)      # anticlockwise: the top row becomes the left column
         return np.kron(img, np.ones((zoom, zoom, 1), dtype=np.uint8))
 
     def save_images(self, out):
@@ -501,7 +548,8 @@ class Pattern:
             "density": round(ones / (tw * th), 3),
             "kind": self.kind,
             "unit": bool(self.unit_row),
-            "show": [int(self.display.shape[1]), int(self.display.shape[0])],
+            "turned": self.turned,
+            "show": [int(self.display.shape[self.turned ^ 1]), int(self.display.shape[self.turned])],
             "period": self.period,
             "lattice": self.lattice.as_list() if self.lattice else None,
             "repeat_status": self.repeat.status if self.repeat else None,
@@ -584,12 +632,19 @@ class Gallery:
             p.measure().save_images(self.out)
         records = [p.record() for p in self.patterns]
         self.add_similar(records)
+        subjects, themes = self.add_subjects(records)
+        facets = self.add_facets(records)
+        families = self.add_families(records)
         self.save_overview()
         index = {
             "count": len(records),
             "tolerance": TOLERANCE,
             "sources": self.summary(records, "source_label"),
             "kinds": self.summary(records, "kind"),
+            "subjects": subjects,
+            "themes": themes,
+            "facets": facets,
+            "families": families,
             "regions": [{**r, "count": sum(x["collection"] == r["region"] for x in records),
                          "alphabets": sum(x["collection"] == r["region"] and x["kind"] == "alphabet"
                                           for x in records)} for r in REGIONS],
@@ -605,6 +660,60 @@ class Gallery:
         for r in records:
             counts[r[key]] = counts.get(r[key], 0) + 1
         return dict(sorted(counts.items()))
+
+    @staticmethod
+    def add_subjects(records):
+        """Reviewed subjects per pattern, and the labels of those in use."""
+        labels = {r["id"]: r["subjects"].split("|") for r in read_rows(SUBJECTS_CSV) if r["subjects"]}
+        vocab = read_rows(VOCABULARY_CSV)
+        to_group = {v["subject"]: v.get("group", "") for v in vocab}
+        for r in records:
+            r["subjects"] = labels.get(r["id"], [])
+            # main groups (groups.csv): the safer filter, see the Methods page
+            r["themes"] = sorted({to_group.get(s, "") for s in r["subjects"]} - {""})
+        used = {s for v in labels.values() for s in v}
+        used_groups = {to_group.get(s, "") for s in used}
+        subjects = {v["subject"]: v["label"] for v in vocab if v["subject"] in used}
+        themes = {g["group"]: g["label"] for g in read_rows(GROUPS_CSV) if g["group"] in used_groups}
+        return subjects, themes
+
+    def add_facets(self, records):
+        """Line, openness, outline and size words for every chart (facets.py)."""
+        by_id = {p.id: p for p in self.patterns}
+        for r in records:
+            p = by_id[r["id"]]
+            r["facets"] = Facets(p.trim, p.kind, p.period).words()
+        return {k: {v: lab for v, lab in FACET_LABELS[k].items() if any(r["facets"][k] == v for r in records)}
+                for k in FACET_LABELS}
+
+    @staticmethod
+    def add_families(records):
+        """Look-alike families from analysis/subjects/families.csv (families.R), if present.
+        Each family gets a short description from the facet words most of its charts share."""
+        rows = {r["id"]: r for r in read_rows(FAMILIES_CSV)} if FAMILIES_CSV.exists() else {}
+        families = {}
+        for r in records:
+            f = rows.get(r["id"])
+            if not f:
+                continue
+            r["family"], r["close"], r["order"] = f["family"], f["close"], int(f["order"])
+            r["map"] = [float(f["x"]), float(f["y"])]
+            fam = families.setdefault(f["family"], {"n": 0, "example": None, "words": {}})
+            fam["n"] += 1
+            if f.get("family_example", f["example"]) == "TRUE":
+                fam["example"] = r["id"]
+            if "stability" in f:
+                fam["stability"] = float(f["stability"])
+            for k in ("outline", "stroke", "open"):
+                w = fam["words"].setdefault(k, {})
+                w[r["facets"][k]] = w.get(r["facets"][k], 0) + 1
+        for key, fam in families.items():
+            top = {k: max(c, key=c.get) for k, c in fam.pop("words").items()}
+            band = key.startswith("B")
+            first = "Bands" if band else FACET_LABELS["outline"][top["outline"]]
+            stable = f", stability {fam['stability']:.2f}" if "stability" in fam else ""
+            fam["label"] = f"{key}: {fam['n']} charts{stable}; mostly {first.lower()}, {FACET_LABELS['stroke'][top['stroke']].lower()} stroke, {FACET_LABELS['open'][top['open']].lower()}"
+        return dict(sorted(families.items(), key=lambda kv: (kv[0][0] != "M", int(kv[0][1:]))))
 
     def add_similar(self, records, k=8):
         """Nearest neighbours: best correlation over shifts, flips and turns
