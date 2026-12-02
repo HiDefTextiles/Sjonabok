@@ -1,16 +1,41 @@
 # Define directories and file patterns
+# data/<id> are the dataset repositories (git submodules), the canonical home
+# of every chart. patterns/ is a git-ignored working copy assembled from them
+# by `make patterns`; commit chart changes to the dataset repo, not here.
+DATA_DIR = data
 PARENT_DIR = patterns
-EPS_DIR = $(PARENT_DIR)/eps
 TXT_DIR = $(PARENT_DIR)/txt
 MIN_DIR = $(PARENT_DIR)/min
 PNG_DIR = $(PARENT_DIR)/png
+# The original EPS figures (2009 CD) live only on your own computer, in
+# data/<id>/eps/ (not tracked); put them there with `make eps EPS_FROM=<folder>`.
+EPS_DIRS = $(wildcard $(DATA_DIR)/*/eps)
+vpath %.eps $(EPS_DIRS)
+
+# ── Charts from the dataset repositories ────────────────────────────────────
+# make patterns : copy every chart and its metadata from data/* into patterns/
+# make eps EPS_FROM=<folder> : copy local EPS originals into data/<id>/eps/
+PATTERNS_STAMP = $(PARENT_DIR)/.assembled
+DATA_FILES = $(wildcard $(DATA_DIR)/*/books/charts.csv $(DATA_DIR)/*/patterns/books/*.txt $(DATA_DIR)/*/provenance/*.csv $(DATA_DIR)/*/provenance/marks/*.txt)
+
+patterns: $(PATTERNS_STAMP)
+
+$(PATTERNS_STAMP): assemble_patterns.py $(DATA_FILES)
+	@test -f $(DATA_DIR)/thjms1105/books/charts.csv || git submodule update --init
+	python3 assemble_patterns.py $(DATA_DIR) $(PARENT_DIR)
+	touch $@
+
+eps:
+	python3 import_eps.py $(EPS_FROM) --data $(DATA_DIR)
+
+.PHONY: patterns eps
 
 init:
 	mkdir -p $(TXT_DIR)
 	mkdir -p $(PNG_DIR)
 
-txt: EPS_FILES = $(wildcard $(EPS_DIR)/*.eps)
-txt: TXT_FILES = $(patsubst $(EPS_DIR)/%.eps, $(TXT_DIR)/%.txt, $(EPS_FILES))
+txt: EPS_FILES = $(wildcard $(DATA_DIR)/*/eps/*.eps)
+txt: TXT_FILES = $(patsubst %.eps, $(TXT_DIR)/%.txt, $(notdir $(EPS_FILES)))
 txt: $(TXT_FILES)
 	$(foreach txt_file, $(TXT_FILES), make $(txt_file);)
 	@echo "All txt files converted"
@@ -31,12 +56,12 @@ alphabet:
 	make all PARENT_DIR=alphabet COLS_DISTANCE=1
 
 # Rule to convert .eps to .txt
-$(TXT_DIR)/%.txt: $(EPS_DIR)/%.eps convert_to_txt.py pattern_processing/eps_to_pattern.py
+$(TXT_DIR)/%.txt: %.eps convert_to_txt.py pattern_processing/eps_to_pattern.py
 	python3 convert_to_txt.py $< $@
 
 $(TXT_DIR)/%_p1.txt: ROWS_DISTANCE=5
 $(TXT_DIR)/%_p1.txt: COLS_DISTANCE=5
-$(TXT_DIR)/%_p1.txt: $(TXT_DIR)/%.txt $(EPS_DIR)/%.eps split_patterns.py pattern_processing/separate_patterns.py
+$(TXT_DIR)/%_p1.txt: $(TXT_DIR)/%.txt %.eps split_patterns.py pattern_processing/separate_patterns.py
 	python3 split_patterns.py $< --cols_distance $(COLS_DISTANCE) --rows_distance $(ROWS_DISTANCE)
 
 # Rule to convert .txt to .png
@@ -49,7 +74,7 @@ clean:
 	find $(TXT_DIR) -name '*.txt' -delete
 	find $(PNG_DIR) -name '*.png' -delete
 
-# ── Minimal charts (committed) ──────────────────────────────────────────────
+# ── Minimal charts ──────────────────────────────────────────────
 # patterns/txt holds the full charts from the book; it is git-ignored.
 # make originals : restore patterns/txt from the last commit that had it
 # make repeats   : patterns/min/<name>.txt (one repeat unit per exact band,
@@ -62,20 +87,22 @@ originals:
 repeats: $(PARENT_DIR)/repeats.csv
 
 # Without patterns/txt (git-ignored; restore with `make originals`) the
-# committed units are kept, so editing a script does not wipe patterns/min.
+# units from the dataset repos are kept, so editing a script does not wipe patterns/min.
 $(PARENT_DIR)/repeats.csv: $(wildcard $(TXT_DIR)/*.txt) extract_repeats.py pattern_processing/repeat_unit.py gallery/scripts/build_gallery.py
-	$(if $(wildcard $(TXT_DIR)/*.txt),python3 extract_repeats.py $(TXT_DIR) $(PARENT_DIR),@echo "$(TXT_DIR) is empty: keeping the committed repeat units")
+	$(if $(wildcard $(TXT_DIR)/*.txt),python3 extract_repeats.py $(TXT_DIR) $(PARENT_DIR),@echo "$(TXT_DIR) is empty: keeping the repeat units from the dataset repos")
 
 .PHONY: originals repeats
 
-# ── Charts with several kinds of mark (committed) ───────────────────────────
+# ── Charts with several kinds of mark ───────────────────────────
 # make marks : read the EPS pages whose charts mix marks (diamond, cross,
 #              circled cross, dot, half cell) into colour-digit charts in
 #              patterns/colour, and draw a review sheet of every kind of mark
-MARKS_EPS_DIR = images-multi/eps
+MARKS_EPS_DIR = $(PARENT_DIR)/eps-marks
 COLOUR_DIR = $(PARENT_DIR)/colour
 
-marks:
+marks: $(PATTERNS_STAMP)
+	rm -rf $(MARKS_EPS_DIR) && mkdir -p $(MARKS_EPS_DIR)
+	tail -n +2 $(COLOUR_DIR)/pages.csv | cut -d, -f1 | while read p; do cp $(DATA_DIR)/*/eps/$$p.eps $(MARKS_EPS_DIR)/; done
 	python3 convert_marks.py $(MARKS_EPS_DIR) $(COLOUR_DIR) --review marks-review.png
 
 .PHONY: marks
@@ -92,14 +119,14 @@ SYMMETRY_SVG = $(GALLERY)/img/symmetry/p1.svg
 
 BOOKS_DIR = $(PARENT_DIR)/books
 ALPHABET_DIR = $(PARENT_DIR)/alphabets
-$(GALLERY_DATA): $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/regions.csv books/books.csv $(PARENT_DIR)/repeats.csv $(GALLERY)/scripts/build_gallery.py pattern_processing/pattern_to_png.py pattern_processing/repeat_unit.py
+$(GALLERY_DATA): $(PATTERNS_STAMP) $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/regions.csv books/books.csv $(PARENT_DIR)/repeats.csv $(GALLERY)/scripts/build_gallery.py pattern_processing/pattern_to_png.py pattern_processing/repeat_unit.py
 	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
 
 gallery-data: $(GALLERY_DATA)
 
 # Chart counts for the pages (gallery/_counts.yml) and the README, from the chart files
 COUNTS = $(GALLERY)/_counts.yml
-$(COUNTS): $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/scripts/counts.py
+$(COUNTS): $(PATTERNS_STAMP) $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/scripts/counts.py
 	python3 $(GALLERY)/scripts/counts.py --yaml $@ --readme README.md
 
 counts: $(COUNTS)
@@ -146,7 +173,7 @@ gallery-clean:
 # The built map is committed, so the gallery Action does not need R.
 MAP = $(GALLERY)/map
 
-$(MAP)/signatures.csv: $(wildcard $(MIN_DIR)/*.txt) $(PARENT_DIR)/repeats.csv $(MAP)/signature_motifs.R $(wildcard $(MAP)/picks.csv)
+$(MAP)/signatures.csv: $(PATTERNS_STAMP) $(wildcard $(MIN_DIR)/*.txt) $(PARENT_DIR)/repeats.csv $(MAP)/signature_motifs.R $(wildcard $(MAP)/picks.csv)
 	LC_ALL=C.UTF-8 Rscript $(MAP)/signature_motifs.R
 
 $(MAP)/web/index.html: $(MAP)/signatures.csv $(MAP)/manuscripts.csv $(MAP)/places.csv $(MAP)/manuscript_map.R
@@ -159,9 +186,9 @@ map: $(MAP)/web/index.html
 # make travel    : sub-motifs shared by the books and the manuscripts
 #                  -> books/travel/shared.csv, pairs.csv, shared.png
 # make books-map : map + timeline of books and manuscripts -> gallery/map/web/europe.html
-# Charts read from the scans are committed in patterns/books; the scans are
+# Charts read from the scans are committed in the dataset repos (data/<id>/patterns/books); the scans are
 # not (books/fetch.py gets them, books/digitise.py and books/woodcut.py read them).
-books/travel/shared.csv: $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) books/books.csv books/travel.py
+books/travel/shared.csv: $(PATTERNS_STAMP) $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) books/books.csv books/travel.py
 	python3 books/travel.py
 
 $(MAP)/web/europe.html: books/travel/shared.csv books/books.csv $(MAP)/manuscripts.csv $(MAP)/places.csv $(MAP)/books_map.R

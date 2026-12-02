@@ -165,9 +165,9 @@ cython_debug/
 *.eps
 # Derivative files from the txt
 *.png
-# Full charts from the book: local only, restore with `make originals`.
-# The committed charts are patterns/min (repeat units) and patterns/repeats.csv.
-/patterns/txt/
+# Working copy of the charts, assembled from the dataset submodules in data/
+# by `make patterns` (full charts in patterns/txt: `make originals` or `make txt`).
+/patterns/
 # Manuscript map: leaflet files are committed with the built page (make map)
 !/gallery/map/web/lib/
 
