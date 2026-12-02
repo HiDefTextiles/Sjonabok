@@ -1,7 +1,7 @@
 """The book charts as they live in the dataset repositories.
 
 Every printed book's charts are committed in its own dataset repository,
-a submodule at data/<id>/ (sjonabok/sjonabok-data-<id>):
+a submodule at data/<id>/ (sjonabok/data-<id>):
 
     data/<id>/books/charts.csv        one row per chart read from the scans
     data/<id>/books/corrections.csv   symmetry edits (books/slips.py)

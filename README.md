@@ -30,7 +30,7 @@ This project acknowledges the following institutions for their invaluable resour
 - **Þjóðminjasafnið (The National Museum of Iceland)**
 ## Where the charts live
 
-Every chart is kept in its own **dataset repository**, `sjonabok/sjonabok-data-<id>`: ten for
+Every chart is kept in its own **dataset repository**, `sjonabok/data-<id>`: ten for
 the Icelandic manuscripts and one per printed European book. They are git submodules of this
 repository under `data/<id>`. This repository holds only the code. Correct or add a chart in its
 dataset repository, then move the submodule pointer here.

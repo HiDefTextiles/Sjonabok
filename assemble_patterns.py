@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Assemble patterns/ from the dataset repositories under data/.
 
-The dataset repositories (sjonabok/sjonabok-data-<id>) are the
+The dataset repositories (sjonabok/data-<id>) are the
 canonical home of every chart. They are git submodules of this repository
 under data/<id>; fetch them with `git submodule update --init` (not
 --recursive: each dataset repo has this repository as its own submodule). The tools here still read one flat folder, patterns/, so this
@@ -37,7 +37,7 @@ from pathlib import Path
 
 
 class DatasetRepo:
-    """One sjonabok-data-* checkout and the files it contributes."""
+    """One data-* checkout and the files it contributes."""
 
     def __init__(self, path: Path):
         self.path = path
