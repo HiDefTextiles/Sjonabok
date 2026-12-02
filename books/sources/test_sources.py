@@ -183,7 +183,7 @@ def main():
     good &= check("symbols: repeat consensus repairs a noisy repeated mark",
                   corrected == 1 and repeated[0, 2] == repeated[0, 5] == 3)
 
-    issue9 = Path(__file__).resolve().parents[2] / "patterns/multicolor/issue9-example-1.png"
+    issue9 = Path(__file__).resolve().parents[2] / "examples/issue9/issue9-example-1.png"
     scan = open_source(issue9, layout="symbols", symbols=4)
     scan_charts = scan.charts()
     pitch_error = max((float(np.max(np.abs(np.diff(g.ys) - g.py)))
