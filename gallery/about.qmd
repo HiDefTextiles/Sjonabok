@@ -37,7 +37,7 @@ stitches. Their files hold one digit per mark instead of `1`: `1` diamond, `2` c
 cross, `4` dot, `5` half cell; the gallery shows each digit in its own HI colour. The {{< meta counts.alphabets >}} alphabet
 sheets are kept whole, one chart each, on the [Alphabets](alphabets.html) page; to type with them,
 use the fonts made from the same charts in
-[Sjónabókarstafróf](https://github.com/sjonabok/Sjonabok-stafrof).
+[Sjónabókarstafróf](https://github.com/sjonabok/stafrof).
 
 The charts, the converters and this gallery live in the
 [sjonabok/Sjonabok](https://github.com/sjonabok/Sjonabok) repository. Every pattern in
@@ -84,7 +84,7 @@ More books are listed in [`books/books.csv`](https://github.com/sjonabok/Sjonabo
 with their places, dates, holders and rights. Fürst is the closest of these books in time to the Icelandic manuscripts; her charts draw outlines solid and fillings hatched, and some plates are drawn on a net turned 45 degrees (read as a square grid here). The Frankfurt books (Egenolff, Gülfferich) were photographed with the page bending, so their
 cut-out squares are followed cell by cell ([`books/warped.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/warped.py)).
 Most of their other plates, and all of Hans Hoffmann's *New Modelbuch* (Strasbourg 1556), are interlace and
-scrollwork drawn freely, not on a grid, so they are not counted. Alphabets found in the books are not added here: they go to the [Sjónabók alphabets](https://github.com/sjonabok/Sjonabok-stafrof) project.
+scrollwork drawn freely, not on a grid, so they are not counted. Alphabets found in the books are not added here: they go to the [Sjónabók alphabets](https://github.com/sjonabok/stafrof) project.
 
 **Rights.** The books are in the public domain and the museum scans are marked public domain
 (The Met Open Access). We do not copy the scans into the repository; each chart links to the

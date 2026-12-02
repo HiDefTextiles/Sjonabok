@@ -265,7 +265,7 @@ def build(dataset, output, repository, project=None):
         title = "Sjónabókarstafróf"
         fields = (("Collection", "Alphabet sheets and stitch-chart motifs from Íslensk sjónabók"),
                   ("Format", "Plain-text stitch grids"))
-        source = "https://sjonabok.github.io/Sjonabok-stafrof/"
+        source = "https://sjonabok.github.io/stafrof/"
         directories = ("gallery/fonts/source-page-txt", "gallery/patterns/txt")
         charts = {}
     else:

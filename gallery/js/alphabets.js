@@ -21,7 +21,7 @@
     if (!items.length) {
       p.appendChild(el("p", {}, `No alphabets from ${region.label} are digitised yet. ` +
         `Printed books with alphabet pages are listed on the <a href="about.html#books">About page</a>; ` +
-        `their alphabets will be added here, and as fonts in <a href="https://github.com/sjonabok/Sjonabok-stafrof">Sjónabókarstafróf</a>.`));
+        `their alphabets will be added here, and as fonts in <a href="https://github.com/sjonabok/stafrof">Sjónabókarstafróf</a>.`));
       return p;
     }
     const sources = new Map();

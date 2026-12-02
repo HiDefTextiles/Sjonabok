@@ -9,9 +9,9 @@ include-after-body:
 
 Each alphabet is kept as **one motif**: the whole sheet as it is drawn in the book, letters,
 numbers, frames and small figures together. It is not split into letters here. To use an
-alphabet as a font file, go to [Sjónabókarstafróf](https://github.com/sjonabok/Sjonabok-stafrof),
+alphabet as a font file, go to [Sjónabókarstafróf](https://github.com/sjonabok/stafrof),
 which turns the same charts into TrueType fonts you can install and type with
-([font gallery](https://sjonabok.github.io/Sjonabok-stafrof/)).
+([font gallery](https://sjonabok.github.io/stafrof/)).
 
 ```{=html}
 <div id="alphabets" class="alphabets">

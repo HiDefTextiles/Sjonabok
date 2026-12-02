@@ -158,8 +158,8 @@ The 50 alphabet sheets of the book are kept as **one motif each**: the whole she
 letters, numbers, frames and small figures together, as 0/1 charts. They are not split into
 letters here. The gallery's *Alphabets* page has one tab per region and a rainbow overview
 sheet for each. `patterns/alphabets/alphabets.csv` says which sheets have a font (the count is in
-the summary above); each is a TrueType font in [Sjónabókarstafróf](https://github.com/sjonabok/Sjonabok-stafrof)
-([font gallery](https://sjonabok.github.io/Sjonabok-stafrof/)). `thjmsth_116_628` is runes
+the summary above); each is a TrueType font in [Sjónabókarstafróf](https://github.com/sjonabok/stafrof)
+([font gallery](https://sjonabok.github.io/stafrof/)). `thjmsth_116_628` is runes
 (Futhark): its font maps the runes to the Unicode Runic block, and 4 of its 16 runes are not
 identified yet, so they are not in the font.
 
