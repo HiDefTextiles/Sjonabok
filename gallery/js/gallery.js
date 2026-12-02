@@ -156,9 +156,10 @@
   }
 
   // ── filtering ──────────────────────────────────────────────────────────
+  // colours in the chart, the background included: a one-mark chart has 2
   function colourBucket(p) {
-    const count = p.colours?.length ?? 1;
-    return count >= 5 ? "5+" : String(count);
+    const count = (p.colours?.length ?? 1) + 1;
+    return count >= 6 ? "6+" : String(count);
   }
 
   function holdingInstitution(p) {
@@ -578,7 +579,7 @@
     data = state.wip ? all : all.filter((p) => !isWip(p));
     const kinds = Object.keys(KIND_LABELS).filter((k) => json.kinds[k]);
     chips($("f-kind"), "kind", kinds.map((k) => [k, KIND_LABELS[k]]));
-    chips($("f-colours"), "colours", ["2", "3", "4", "5+"].map((count) => [count, count]));
+    chips($("f-colours"), "colours", ["2", "3", "4", "5", "6+"].map((count) => [count, count]));
     chips($("f-sym"), "sym", SYM_FILTERS.map(([k, l, t]) => [k, l, null, t]));
     THEMES = json.themes || {};
     if (Object.keys(THEMES).length) {
