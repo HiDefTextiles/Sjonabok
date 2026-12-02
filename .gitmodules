@@ -1,250 +1,250 @@
 [submodule "data/anon1596ms"]
 	path = data/anon1596ms
-	url = https://github.com/HiDefTextiles/sjonabok-data-anon1596ms.git
+	url = https://github.com/sjonabok/sjonabok-data-anon1596ms.git
 	branch = main
 	ignore = untracked
 [submodule "data/arnold1825"]
 	path = data/arnold1825
-	url = https://github.com/HiDefTextiles/sjonabok-data-arnold1825.git
+	url = https://github.com/sjonabok/sjonabok-data-arnold1825.git
 	branch = main
 	ignore = untracked
 [submodule "data/bassee1599"]
 	path = data/bassee1599
-	url = https://github.com/HiDefTextiles/sjonabok-data-bassee1599.git
+	url = https://github.com/sjonabok/sjonabok-data-bassee1599.git
 	branch = main
 	ignore = untracked
 [submodule "data/beatus1601"]
 	path = data/beatus1601
-	url = https://github.com/HiDefTextiles/sjonabok-data-beatus1601.git
+	url = https://github.com/sjonabok/sjonabok-data-beatus1601.git
 	branch = main
 	ignore = untracked
 [submodule "data/belin1515"]
 	path = data/belin1515
-	url = https://github.com/HiDefTextiles/sjonabok-data-belin1515.git
+	url = https://github.com/sjonabok/sjonabok-data-belin1515.git
 	branch = main
 	ignore = untracked
 [submodule "data/clark-embroidery-folio"]
 	path = data/clark-embroidery-folio
-	url = https://github.com/HiDefTextiles/sjonabok-data-clark-embroidery-folio.git
+	url = https://github.com/sjonabok/sjonabok-data-clark-embroidery-folio.git
 	branch = main
 	ignore = untracked
 [submodule "data/egenolff1535"]
 	path = data/egenolff1535
-	url = https://github.com/HiDefTextiles/sjonabok-data-egenolff1535.git
+	url = https://github.com/sjonabok/sjonabok-data-egenolff1535.git
 	branch = main
 	ignore = untracked
 [submodule "data/froelich1759"]
 	path = data/froelich1759
-	url = https://github.com/HiDefTextiles/sjonabok-data-froelich1759.git
+	url = https://github.com/sjonabok/sjonabok-data-froelich1759.git
 	branch = main
 	ignore = untracked
 [submodule "data/fuerst1660"]
 	path = data/fuerst1660
-	url = https://github.com/HiDefTextiles/sjonabok-data-fuerst1660.git
+	url = https://github.com/sjonabok/sjonabok-data-fuerst1660.git
 	branch = main
 	ignore = untracked
 [submodule "data/gulfferich1553"]
 	path = data/gulfferich1553
-	url = https://github.com/HiDefTextiles/sjonabok-data-gulfferich1553.git
+	url = https://github.com/sjonabok/sjonabok-data-gulfferich1553.git
 	branch = main
 	ignore = untracked
 [submodule "data/han1562"]
 	path = data/han1562
-	url = https://github.com/HiDefTextiles/sjonabok-data-han1562.git
+	url = https://github.com/sjonabok/sjonabok-data-han1562.git
 	branch = main
 	ignore = untracked
 [submodule "data/herman1625"]
 	path = data/herman1625
-	url = https://github.com/HiDefTextiles/sjonabok-data-herman1625.git
+	url = https://github.com/sjonabok/sjonabok-data-herman1625.git
 	branch = main
 	ignore = untracked
 [submodule "data/jobin1586"]
 	path = data/jobin1586
-	url = https://github.com/HiDefTextiles/sjonabok-data-jobin1586.git
+	url = https://github.com/sjonabok/sjonabok-data-jobin1586.git
 	branch = main
 	ignore = untracked
 [submodule "data/jobin1600"]
 	path = data/jobin1600
-	url = https://github.com/HiDefTextiles/sjonabok-data-jobin1600.git
+	url = https://github.com/sjonabok/sjonabok-data-jobin1600.git
 	branch = main
 	ignore = untracked
 [submodule "data/latomus1607"]
 	path = data/latomus1607
-	url = https://github.com/HiDefTextiles/sjonabok-data-latomus1607.git
+	url = https://github.com/sjonabok/sjonabok-data-latomus1607.git
 	branch = main
 	ignore = untracked
 [submodule "data/latomus1608"]
 	path = data/latomus1608
-	url = https://github.com/HiDefTextiles/sjonabok-data-latomus1608.git
+	url = https://github.com/sjonabok/sjonabok-data-latomus1608.git
 	branch = main
 	ignore = untracked
 [submodule "data/latomus1609"]
 	path = data/latomus1609
-	url = https://github.com/HiDefTextiles/sjonabok-data-latomus1609.git
+	url = https://github.com/sjonabok/sjonabok-data-latomus1609.git
 	branch = main
 	ignore = untracked
 [submodule "data/latomus1617"]
 	path = data/latomus1617
-	url = https://github.com/HiDefTextiles/sjonabok-data-latomus1617.git
+	url = https://github.com/sjonabok/sjonabok-data-latomus1617.git
 	branch = main
 	ignore = untracked
 [submodule "data/latomus1622"]
 	path = data/latomus1622
-	url = https://github.com/HiDefTextiles/sjonabok-data-latomus1622.git
+	url = https://github.com/sjonabok/sjonabok-data-latomus1622.git
 	branch = main
 	ignore = untracked
 [submodule "data/lemaistre1565"]
 	path = data/lemaistre1565
-	url = https://github.com/HiDefTextiles/sjonabok-data-lemaistre1565.git
+	url = https://github.com/sjonabok/sjonabok-data-lemaistre1565.git
 	branch = main
 	ignore = untracked
 [submodule "data/martin1599"]
 	path = data/martin1599
-	url = https://github.com/HiDefTextiles/sjonabok-data-martin1599.git
+	url = https://github.com/sjonabok/sjonabok-data-martin1599.git
 	branch = main
 	ignore = untracked
 [submodule "data/natmus453"]
 	path = data/natmus453
-	url = https://github.com/HiDefTextiles/sjonabok-data-natmus453.git
+	url = https://github.com/sjonabok/sjonabok-data-natmus453.git
 	branch = main
 	ignore = untracked
 [submodule "data/quentel1529"]
 	path = data/quentel1529
-	url = https://github.com/HiDefTextiles/sjonabok-data-quentel1529.git
+	url = https://github.com/sjonabok/sjonabok-data-quentel1529.git
 	branch = main
 	ignore = untracked
 [submodule "data/quentel1532"]
 	path = data/quentel1532
-	url = https://github.com/HiDefTextiles/sjonabok-data-quentel1532.git
+	url = https://github.com/sjonabok/sjonabok-data-quentel1532.git
 	branch = main
 	ignore = untracked
 [submodule "data/quentel1544-lotz16b"]
 	path = data/quentel1544-lotz16b
-	url = https://github.com/HiDefTextiles/sjonabok-data-quentel1544-lotz16b.git
+	url = https://github.com/sjonabok/sjonabok-data-quentel1544-lotz16b.git
 	branch = main
 	ignore = untracked
 [submodule "data/quentel1544-lotz17"]
 	path = data/quentel1544-lotz17
-	url = https://github.com/HiDefTextiles/sjonabok-data-quentel1544-lotz17.git
+	url = https://github.com/sjonabok/sjonabok-data-quentel1544-lotz17.git
 	branch = main
 	ignore = untracked
 [submodule "data/quinty1527"]
 	path = data/quinty1527
-	url = https://github.com/HiDefTextiles/sjonabok-data-quinty1527.git
+	url = https://github.com/sjonabok/sjonabok-data-quinty1527.git
 	branch = main
 	ignore = untracked
 [submodule "data/saintelucie1533"]
 	path = data/saintelucie1533
-	url = https://github.com/HiDefTextiles/sjonabok-data-saintelucie1533.git
+	url = https://github.com/sjonabok/sjonabok-data-saintelucie1533.git
 	branch = main
 	ignore = untracked
 [submodule "data/schoensperger1524"]
 	path = data/schoensperger1524
-	url = https://github.com/HiDefTextiles/sjonabok-data-schoensperger1524.git
+	url = https://github.com/sjonabok/sjonabok-data-schoensperger1524.git
 	branch = main
 	ignore = untracked
 [submodule "data/schoensperger1529"]
 	path = data/schoensperger1529
-	url = https://github.com/HiDefTextiles/sjonabok-data-schoensperger1529.git
+	url = https://github.com/sjonabok/sjonabok-data-schoensperger1529.git
 	branch = main
 	ignore = untracked
 [submodule "data/sib1597"]
 	path = data/sib1597
-	url = https://github.com/HiDefTextiles/sjonabok-data-sib1597.git
+	url = https://github.com/sjonabok/sjonabok-data-sib1597.git
 	branch = main
 	ignore = untracked
 [submodule "data/sib1604"]
 	path = data/sib1604
-	url = https://github.com/HiDefTextiles/sjonabok-data-sib1604.git
+	url = https://github.com/sjonabok/sjonabok-data-sib1604.git
 	branch = main
 	ignore = untracked
 [submodule "data/steyner1534"]
 	path = data/steyner1534
-	url = https://github.com/HiDefTextiles/sjonabok-data-steyner1534.git
+	url = https://github.com/sjonabok/sjonabok-data-steyner1534.git
 	branch = main
 	ignore = untracked
 [submodule "data/tagliente1530"]
 	path = data/tagliente1530
-	url = https://github.com/HiDefTextiles/sjonabok-data-tagliente1530.git
+	url = https://github.com/sjonabok/sjonabok-data-tagliente1530.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms1105"]
 	path = data/thjms1105
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms1105.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms1105.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms1960-60"]
 	path = data/thjms1960-60
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms1960-60.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms1960-60.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms1985-235"]
 	path = data/thjms1985-235
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms1985-235.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms1985-235.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms1997-123"]
 	path = data/thjms1997-123
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms1997-123.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms1997-123.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms2007-45"]
 	path = data/thjms2007-45
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms2007-45.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms2007-45.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms2008-14"]
 	path = data/thjms2008-14
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms2008-14.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms2008-14.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms5898"]
 	path = data/thjms5898
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms5898.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms5898.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjms6950"]
 	path = data/thjms6950
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjms6950.git
+	url = https://github.com/sjonabok/sjonabok-data-thjms6950.git
 	branch = main
 	ignore = untracked
 [submodule "data/thjmsth-116"]
 	path = data/thjmsth-116
-	url = https://github.com/HiDefTextiles/sjonabok-data-thjmsth-116.git
+	url = https://github.com/sjonabok/sjonabok-data-thjmsth-116.git
 	branch = main
 	ignore = untracked
 [submodule "data/troveon1545"]
 	path = data/troveon1545
-	url = https://github.com/HiDefTextiles/sjonabok-data-troveon1545.git
+	url = https://github.com/sjonabok/sjonabok-data-troveon1545.git
 	branch = main
 	ignore = untracked
 [submodule "data/vinciolo1587"]
 	path = data/vinciolo1587
-	url = https://github.com/HiDefTextiles/sjonabok-data-vinciolo1587.git
+	url = https://github.com/sjonabok/sjonabok-data-vinciolo1587.git
 	branch = main
 	ignore = untracked
 [submodule "data/vinciolo1588"]
 	path = data/vinciolo1588
-	url = https://github.com/HiDefTextiles/sjonabok-data-vinciolo1588.git
+	url = https://github.com/sjonabok/sjonabok-data-vinciolo1588.git
 	branch = main
 	ignore = untracked
 [submodule "data/vinciolo1589"]
 	path = data/vinciolo1589
-	url = https://github.com/HiDefTextiles/sjonabok-data-vinciolo1589.git
+	url = https://github.com/sjonabok/sjonabok-data-vinciolo1589.git
 	branch = main
 	ignore = untracked
 [submodule "data/vinciolo1591"]
 	path = data/vinciolo1591
-	url = https://github.com/HiDefTextiles/sjonabok-data-vinciolo1591.git
+	url = https://github.com/sjonabok/sjonabok-data-vinciolo1591.git
 	branch = main
 	ignore = untracked
 [submodule "data/vinciolo1603"]
 	path = data/vinciolo1603
-	url = https://github.com/HiDefTextiles/sjonabok-data-vinciolo1603.git
+	url = https://github.com/sjonabok/sjonabok-data-vinciolo1603.git
 	branch = main
 	ignore = untracked
 [submodule "data/vorsterman1527"]
 	path = data/vorsterman1527
-	url = https://github.com/HiDefTextiles/sjonabok-data-vorsterman1527.git
+	url = https://github.com/sjonabok/sjonabok-data-vorsterman1527.git
 	branch = main
 	ignore = untracked

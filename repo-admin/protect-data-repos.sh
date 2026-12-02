@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Apply the "protect-main" ruleset (repo-admin/protect-main.json) to the
-# HiDefTextiles dataset repos. Changes reach main only through a pull request;
+# sjonabok dataset repos. Changes reach main only through a pull request;
 # no direct pushes, force-pushes or deleting main. Repo admins (Helga) can bypass.
 #
 # Usage: repo-admin/protect-data-repos.sh [-n] [repo ...]
-#   no repos   -> every HiDefTextiles/sjonabok-data-* repo (found with gh repo list)
+#   no repos   -> every sjonabok/sjonabok-data-* repo (found with gh repo list)
 #   -n         -> dry run: show what would change, change nothing
 # Needs only bash and gh, signed in as an org/repo admin. Safe to re-run: an existing
 # ruleset with the same name is updated, not duplicated.
 set -euo pipefail
 
-ORG=HiDefTextiles
+ORG=sjonabok
 PREFIX=sjonabok-data-
 RULESET="$(dirname "$0")/protect-main.json"
 NAME=$(sed -n 's/^  "name": *"\([^"]*\)".*/\1/p' "$RULESET")  # no jq needed

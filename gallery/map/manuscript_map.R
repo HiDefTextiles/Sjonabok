@@ -6,7 +6,7 @@
 #   manuscripts.csv  one row per book, numbered as in the project table
 #   places.csv       one row per place tied to a book (main place = step 1)
 #   signatures.csv   motif candidates per manuscript, picked = TRUE is used
-# Unresolved places are tracked in https://github.com/HiDefTextiles/Sjonabok/issues/15
+# Unresolved places are tracked in https://github.com/sjonabok/Sjonabok/issues/15
 #
 # Usage (from the repository root): make map
 #   -> gallery/map/web/index.html (+ web/lib, shared leaflet files)
@@ -20,7 +20,7 @@ suppressPackageStartupMessages({
 HI <- c(blue = "#10099F", teal = "#2DD2C0", pink = "#d61f69", grey = "#9E9E9E")
 role_col <- c(made = HI[["blue"]], owned = HI[["teal"]], `later owned` = HI[["grey"]],
               uncertain = HI[["grey"]], held = HI[["grey"]], `family link` = HI[["grey"]])
-ISSUE <- "https://github.com/HiDefTextiles/Sjonabok/issues/15"
+ISSUE <- "https://github.com/sjonabok/Sjonabok/issues/15"
 GALLERY <- "../../index.html"          # map lives at <site>/map/web/
 
 # Gallery file prefix for each museum number

@@ -5,7 +5,7 @@ description: "How the Sjónabók gallery groups patterns by what they depict (bi
 
 Many Sjónabók patterns depict something: a bird, a flower in a vase, a reindeer, a heart. This page explains how we group them by subject, step by step, so that anyone can
 check the result or repeat the method on their own collection. Every script, setting and label is
-in the [Sjonabok repository](https://github.com/HiDefTextiles/Sjonabok/tree/main/analysis/subjects).
+in the [Sjonabok repository](https://github.com/sjonabok/Sjonabok/tree/main/analysis/subjects).
 
 ::: {.heimild}
 **The rule we follow: the computer proposes, a person decides.** No subject shown in the gallery
@@ -134,7 +134,7 @@ of one, so we changed to Ward's method, which keeps piles of similar size (large
 The reviewer opens a review page that works on a phone: one card per pile, with every chart drawn
 from its 0/1 file. For each pile they tap:
 
-- **subject**: one word from the [subject list](https://github.com/HiDefTextiles/Sjonabok/blob/main/analysis/subjects/vocabulary.csv)
+- **subject**: one word from the [subject list](https://github.com/sjonabok/Sjonabok/blob/main/analysis/subjects/vocabulary.csv)
   (bird, flower, tree, deer, other animal, heart, star, cross, letters, geometric, not sure). A chart can have several subjects, for example a bird on a flowering branch.
 - **exceptions**: tap a chart that does not fit to see it large and give it its own subject.
 - **mixed**: if the pile is too varied, it is left for a finer cut in the next round.
@@ -162,7 +162,7 @@ as *Not yet sorted*.
 ## Main groups {#groups}
 
 Star, cross and geometric are where people disagree, the same person included. So each subject
-also belongs to one of four main groups ([`groups.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/analysis/subjects/groups.csv)):
+also belongs to one of four main groups ([`groups.csv`](https://github.com/sjonabok/Sjonabok/blob/main/analysis/subjects/groups.csv)):
 
 | Main group | Subjects |
 |---|---|
@@ -180,7 +180,7 @@ overlap of two circles in a Venn diagram. In the pilot 3 of 231 charts sit in su
 
 Some things are not a subject but a feature that any chart can have: knotwork, small flowers inside
 a larger motif, a frame. These are kept in a separate list
-([`features.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/analysis/subjects/features.csv)),
+([`features.csv`](https://github.com/sjonabok/Sjonabok/blob/main/analysis/subjects/features.csv)),
 so that a rosette can be *Ornament* and have *knotwork*, and a solo flower (subject *Flower*) is
 kept apart from a motif with small flowers in it (feature *Small flowers*).
 
@@ -194,7 +194,7 @@ decides the order; the reviewer decides what is a knot.
 
 After the weights were learnt, the computer still put 44 labelled charts in the wrong main group.
 The reviewer went through 41 of them on a phone page and tapped what told her the group
-([`misses_clues.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/analysis/subjects/misses_clues.csv)):
+([`misses_clues.csv`](https://github.com/sjonabok/Sjonabok/blob/main/analysis/subjects/misses_clues.csv)):
 for animals *wings or tail* (11) and *head and legs* (4); for plants *petals* (7) and *stem or
 leaves* (4); for ornament *outline shape* (7) and *needs repeat* (4). Four labels were wrong and
 were corrected, and letters became a main group of their own.
@@ -222,7 +222,7 @@ with their captions, it can say how well a picture fits a phrase such as *"a cro
 embroidery chart of a bird"*. We use the open re-trained version, OpenCLIP ViT-B/32 (`clip_features.py`).
 
 The only human input is the list of phrases
-([`prompts.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/analysis/subjects/prompts.csv)):
+([`prompts.csv`](https://github.com/sjonabok/Sjonabok/blob/main/analysis/subjects/prompts.csv)):
 words for what the reviewer looks for (a bird, a deer, a peacock, a flower, a vine, an
 eight-pointed star, a rosette, letters of the alphabet and so on), chosen once. No chart's label is
 shown to the model. This matches the plan: people decide *which* features matter, the computer
@@ -278,7 +278,7 @@ manuscripts, while solid blocks and dense lace no longer count.
 
 Figures that a chart repeats within itself are found too, even when they are joined to the rest
 (`InnerRepeats`): the chart is laid over itself turned, mirrored and shifted, and where the copies
-overlap only in part (not the chart's overall symmetry, which the [seeds](https://github.com/HiDefTextiles/Sjonabok/pull/43)
+overlap only in part (not the chart's overall symmetry, which the [seeds](https://github.com/sjonabok/Sjonabok/pull/43)
 describe), the cells that coincide form a figure that occurs at least twice. It is kept only if it
 is a whole figure (at least 85% of the filled cells inside its outline), not a strip or a solid
 block. This adds 1,030 figures, among them birds standing on a border line, a flower on its stem
@@ -387,7 +387,7 @@ and *detail* (it did not separate simple from intricate charts).
 ## Open and repeatable {#reproducible}
 
 - **Code and settings are public.** All steps are in
-  [`analysis/subjects/`](https://github.com/HiDefTextiles/Sjonabok/tree/main/analysis/subjects):
+  [`analysis/subjects/`](https://github.com/sjonabok/Sjonabok/tree/main/analysis/subjects):
   `subjects.py` (steps 1, 2, 5, 6), `embed.py` (step 3) and `cluster.R` (step 4), run in order
   by a `Makefile`.
 - **The same input gives the same output.** Clustering has no random element; the image model
@@ -406,7 +406,7 @@ you need: Python 3 with NumPy and Pillow, R with the tidyverse, and for step 3 P
 (`pip install torch timm`; the model, about 85 MB, downloads itself the first time).
 
 ```bash
-git clone https://github.com/HiDefTextiles/Sjonabok
+git clone https://github.com/sjonabok/Sjonabok
 cd Sjonabok/analysis/subjects
 make embed                # steps 1 and 3: units and the image model
 make                      # steps 2 and 4 and the contact sheets

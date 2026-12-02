@@ -12,7 +12,7 @@ checkout of the `docs` branch:
 git submodule update --init --remote sjonabok
 git worktree add ../dataset-docs docs
 python -m pip install Pillow numpy
-python sjonabok/dataset-gallery/build.py . ../dataset-docs --repository https://github.com/HiDefTextiles/REPOSITORY
+python sjonabok/dataset-gallery/build.py . ../dataset-docs --repository https://github.com/sjonabok/REPOSITORY
 ```
 
 Commit the submodule pin on `main` and the generated site on `docs`. A gallery

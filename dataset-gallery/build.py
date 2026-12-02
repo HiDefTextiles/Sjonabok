@@ -258,14 +258,14 @@ def build(dataset, output, repository, project=None):
         title = "Sjónabók"
         fields = (("Collection", "Icelandic manuscript charts and European pattern books"),
                   ("Format", "Plain-text stitch grids"))
-        source = "https://hideftextiles.github.io/Sjonabok/about.html"
+        source = "https://sjonabok.github.io/Sjonabok/about.html"
         directories = ("patterns/min", "patterns/books", "patterns/colour", "patterns/alphabets")
         charts = {row["name"]: row for row in read_csv(dataset / "books/charts.csv")}
     elif project == "stafrof":
         title = "Sjónabókarstafróf"
         fields = (("Collection", "Alphabet sheets and stitch-chart motifs from Íslensk sjónabók"),
                   ("Format", "Plain-text stitch grids"))
-        source = "https://hideftextiles.github.io/Sjonabok-stafrof/"
+        source = "https://sjonabok.github.io/Sjonabok-stafrof/"
         directories = ("gallery/fonts/source-page-txt", "gallery/patterns/txt")
         charts = {}
     else:

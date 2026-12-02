@@ -37,10 +37,10 @@ stitches. Their files hold one digit per mark instead of `1`: `1` diamond, `2` c
 cross, `4` dot, `5` half cell; the gallery shows each digit in its own HI colour. The {{< meta counts.alphabets >}} alphabet
 sheets are kept whole, one chart each, on the [Alphabets](alphabets.html) page; to type with them,
 use the fonts made from the same charts in
-[Sjónabókarstafróf](https://github.com/HiDefTextiles/Sjonabok-stafrof).
+[Sjónabókarstafróf](https://github.com/sjonabok/Sjonabok-stafrof).
 
 The charts, the converters and this gallery live in the
-[HiDefTextiles/Sjonabok](https://github.com/HiDefTextiles/Sjonabok) repository. Every pattern in
+[sjonabok/Sjonabok](https://github.com/sjonabok/Sjonabok) repository. Every pattern in
 the gallery can be downloaded as its `.txt` chart or as a PNG image.
 
 ## Printed European pattern books {#books}
@@ -80,11 +80,11 @@ first title follows Jobin. They are one of the routes by which patterns could ha
 | Johann Sibmacher, *Newes Modelbuch in Kupffer* | Nuremberg 1604 (first ed. 1601) | The Met, 29.59.3(1-70) | {{< meta counts.books.sib1604 >}} |
 | Rosina Helena Fürst, *Das Neue Modelbuch*, parts I–IV | Paulus Fürst, Nuremberg, about 1660 to 1689 | Clark Art Institute (scans on [archive.org](https://archive.org/details/modelbucht1400frst)); part I also at the Met, 28.45.5 | {{< meta counts.books.fuerst1660 >}} |
 
-More books are listed in [`books/books.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/books.csv)
+More books are listed in [`books/books.csv`](https://github.com/sjonabok/Sjonabok/blob/main/books/books.csv)
 with their places, dates, holders and rights. Fürst is the closest of these books in time to the Icelandic manuscripts; her charts draw outlines solid and fillings hatched, and some plates are drawn on a net turned 45 degrees (read as a square grid here). The Frankfurt books (Egenolff, Gülfferich) were photographed with the page bending, so their
-cut-out squares are followed cell by cell ([`books/warped.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/warped.py)).
+cut-out squares are followed cell by cell ([`books/warped.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/warped.py)).
 Most of their other plates, and all of Hans Hoffmann's *New Modelbuch* (Strasbourg 1556), are interlace and
-scrollwork drawn freely, not on a grid, so they are not counted. Alphabets found in the books are not added here: they go to the [Sjónabók alphabets](https://github.com/HiDefTextiles/Sjonabok-stafrof) project.
+scrollwork drawn freely, not on a grid, so they are not counted. Alphabets found in the books are not added here: they go to the [Sjónabók alphabets](https://github.com/sjonabok/Sjonabok-stafrof) project.
 
 **Rights.** The books are in the public domain and the museum scans are marked public domain
 (The Met Open Access). We do not copy the scans into the repository; each chart links to the
@@ -94,23 +94,23 @@ interpretation, released under **CC BY 4.0**. Credit: *Helga Ingimundardóttir, 
 
 **How the charts are read.** (Step by step with pictures: [How we read old pattern books](reading.qmd).) A script finds each ruled chart on a scanned page, straightens it,
 finds the grid lines and calls a cell filled when its centre is inked
-([`books/digitise.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/digitise.py)).
+([`books/digitise.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/digitise.py)).
 Most of the earlier woodcuts (Quentel, Schönsperger, Tagliente, Jobin) are cut the other way round, a black block with the empty cells cut out as
 white squares, so they have their own reader that follows the white squares
-([`books/woodcut.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/woodcut.py)).
+([`books/woodcut.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/woodcut.py)).
 Every chart was checked by eye against the scan; plates drawn with several symbols (crosses,
 wheels, shaded cells) or badly printed are left out for now (`redo` in each book's
 `books/charts.csv`, kept in the book's own dataset repository, for Sibmacher
-[`sjonabok-data-sib1597`](https://github.com/HiDefTextiles/sjonabok-data-sib1597/blob/main/books/charts.csv)).
+[`sjonabok-data-sib1597`](https://github.com/sjonabok/sjonabok-data-sib1597/blob/main/books/charts.csv)).
 Are any of them in colour? The woodcuts are strictly two-tone. Sibmacher's etchings are not:
 of the 65 readable plates left out, 40 use more than solid cells, 24 a hatched second tone and
 26 wheels or star cells (most likely a stitch, such as an eyelet, rather than a colour), and almost
 all add small crosses. The books print no key, so which symbol is a colour and which a stitch is our
-reading, not the author's ([`books/symbols.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/symbols.csv)).
+reading, not the author's ([`books/symbols.csv`](https://github.com/sjonabok/Sjonabok/blob/main/books/symbols.csv)).
 Charts marked *fair* may have a few wrong cells. The number in a book chart's file name is the
 plate (or leaf) of the book, `_p` the band on that plate.
 
-**Do patterns travel?** [`books/travel.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/travel.py)
+**Do patterns travel?** [`books/travel.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/travel.py)
 looks for whole figures (at least 10 cells, free on all sides) that occur both in a printed book
 and in an Icelandic manuscript, allowing turns, mirroring and a cell of difference. The figures
 it finds are shown on the [map and timeline](map/web/europe.html). For example a 17×17 eight-pointed
@@ -359,8 +359,8 @@ works like the one on hi.is and uses the same open-source consent manager,
 
 The Jost typeface is hosted on the site itself, so nothing is loaded from Google Fonts.
 
-Your choice is kept in your own browser and also applies to the other HiDef Textiles sites on
-hideftextiles.github.io. You can change it any time with **Cookie settings** in the footer. When the
+Your choice is kept in your own browser and also applies to the other Sjónabók sites on
+sjonabok.github.io (the font gallery and the dataset pages). You can change it any time with **Cookie settings** in the footer. When the
 gallery is shown inside the [HiDef textíll](https://hideftextiles.github.io/) site, it does not
 count visits at all.
 

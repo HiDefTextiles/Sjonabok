@@ -153,8 +153,8 @@ def region_of(source):
 
 
 # Fonts made from the alphabet sheets live in their own repository.
-FONT_REPO = "https://github.com/HiDefTextiles/Sjonabok-stafrof"
-FONT_SITE = "https://hideftextiles.github.io/Sjonabok-stafrof/"
+FONT_REPO = "https://github.com/sjonabok/Sjonabok-stafrof"
+FONT_SITE = "https://sjonabok.github.io/Sjonabok-stafrof/"
 ALPHABETS_CSV = Path(__file__).resolve().parents[2] / "patterns" / "alphabets" / "alphabets.csv"
 
 

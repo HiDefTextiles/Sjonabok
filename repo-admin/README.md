@@ -1,7 +1,7 @@
 # Dataset repo admin
 
 `protect-data-repos.sh` puts the `protect-main` ruleset (`protect-main.json`) on every
-`HiDefTextiles/sjonabok-data-*` repo:
+`sjonabok/sjonabok-data-*` repo:
 
 - changes reach `main` only through a pull request (0 approvals needed, so a one-person
   team can merge its own PRs);
