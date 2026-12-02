@@ -1,6 +1,6 @@
 ---
 title: "Sjónabók pattern gallery"
-subtitle: "{{< meta counts.charts >}} Icelandic embroidery patterns and {{< meta counts.alphabets >}} alphabets from Íslensk sjónabók, digitised as charts. Charts from printed European pattern books are work in progress; switch them on under Filters. Filter by type, symmetry and source, then open a pattern to inspect it cell by cell."
+subtitle: "{{< meta counts.total >}} charts from Íslensk sjónabók: {{< meta counts.single >}} two-tone patterns, {{< meta counts.multi >}} multicolour patterns and {{< meta counts.alphabets >}} alphabets, digitised as charts. Charts from printed European pattern books are work in progress; switch them on under Filters. Filter by type, symmetry and source, then open a pattern to inspect it cell by cell."
 page-layout: full
 toc: false
 include-after-body:
