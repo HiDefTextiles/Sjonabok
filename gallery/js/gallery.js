@@ -12,6 +12,7 @@
     ["Light pink", "#d61f69", "#F4B8CE"],
     ["Inverse", "#ffffff", "#10099F"],
   ];
+  const ROTATION_FILTER = ["rotation", "Any rotation", "Has half-turn or quarter-turn symmetry"];
   const KIND_LABELS = {
     border: "Border band",
     edging: "Narrow edging",
@@ -38,6 +39,7 @@
     ["none", "No symmetry", "No mirror, turn or glide found"],
   ];
   // Symmetry group codes in plain words; pictures on about.html#symmetry
+  const SYM_FILTERS = [ROTATION_FILTER, ...SYM];
   const GROUP_INFO = {
     p1: "Band: repeats only, every copy faces the same way",
     p11g: "Band: glide, copies flip top to bottom as they repeat, like footprints",
@@ -63,7 +65,7 @@
   // Facets measured from the chart itself (scripts/facets.py) and look-alike families
   // (analysis/subjects/families.R): no labels, see the Methods page.
   const FACETS = [["family", "Look-alike family"], ["fit", "Fit on 85 needles"], ["outline", "Outline"], ["stroke", "Stroke"], ["open", "Openness"]];
-  const FILTER_KEYS = ["kind", "theme", "subject", "sym", "group", "source", "coll", ...FACETS.map((f) => f[0])];
+  const FILTER_KEYS = ["kind", "theme", "subject", "sym", "group", "source", "coll", "colours", "holder", ...FACETS.map((f) => f[0])];
 
   const $ = (id) => document.getElementById(id);
   const state = { range: {}, q: "", sort: "name", wip: false };
@@ -81,6 +83,11 @@
   let current = null;
 
   const isAsym = (p) => !(p.mirror_lr || p.mirror_tb || p.turn180 || p.turn90 || p.diagonal || p.glide);
+  function hasSymmetry(p, key) {
+    if (key === "none") return isAsym(p);
+    if (key === "rotation") return p.turn180 || p.turn90;
+    return p[key];
+  }
   const group = (p) => p.frieze || p.point || "—";
   // a chart reviewed as "not sure" has subjects but no group: it is reviewed, not unsorted
   const themes = (p) => (p.themes && p.themes.length ? p.themes : p.subjects && p.subjects.length ? ["unclear"] : ["unsorted"]);
@@ -116,19 +123,32 @@
       const wrap = document.createElement("div");
       wrap.className = "range";
       wrap.innerHTML = `<span class="lbl">${label}: <output></output></span>
-        <input type="range" min="${lo}" max="${hi}" step="${step}" value="${lo}" aria-label="${label} minimum">
-        <input type="range" min="${lo}" max="${hi}" step="${step}" value="${hi}" aria-label="${label} maximum">`;
+        <div class="range-track">
+          <input type="range" min="${lo}" max="${hi}" step="${step}" value="${lo}" aria-label="${label} minimum">
+          <input type="range" min="${lo}" max="${hi}" step="${step}" value="${hi}" aria-label="${label} maximum">
+        </div>`;
       const [a, b] = wrap.querySelectorAll("input");
+      const track = wrap.querySelector(".range-track");
       const out = wrap.querySelector("output");
       const fmt = (v) => (key === "density" ? Math.round(v * 100) + "%" : v);
       const sync = () => {
-        let x = +a.value, y = +b.value;
-        if (x > y) [x, y] = [y, x];
+        const x = +a.value, y = +b.value;
+        const percent = (v) => hi === lo ? 0 : (v - lo) / (hi - lo) * 100;
+        track.style.setProperty("--lower", `${percent(x)}%`);
+        track.style.setProperty("--upper", `${percent(y)}%`);
         state.range[key] = [x, y];
         out.textContent = `${fmt(x)}–${fmt(y)}`;
       };
-      a.addEventListener("input", () => { sync(); update(); });
-      b.addEventListener("input", () => { sync(); update(); });
+      a.addEventListener("input", () => {
+        if (+a.value > +b.value) a.value = b.value;
+        sync();
+        update();
+      });
+      b.addEventListener("input", () => {
+        if (+b.value < +a.value) b.value = a.value;
+        sync();
+        update();
+      });
       wrap.reset = () => { a.value = lo; b.value = hi; sync(); };
       sync();
       el.appendChild(wrap);
@@ -136,7 +156,22 @@
   }
 
   // ── filtering ──────────────────────────────────────────────────────────
+  function colourBucket(p) {
+    const count = p.colours?.length ?? 1;
+    return count >= 5 ? "5+" : String(count);
+  }
+
+  function holdingInstitution(p) {
+    if (p.book_holder === "Clark Art Institute Library") return "Sterling and Francine Clark Art Institute Library";
+    if (p.book_holder) return p.book_holder;
+    if (p.source.startsWith("thjms")) return "Þjóðminjasafn Íslands";
+    if (p.source === "natmus453") return "Nationalmuseet";
+    return "Unknown";
+  }
+
   function passes(p, skip) {
+    if (skip !== "holder" && state.holder.size && !state.holder.has(holdingInstitution(p))) return false;
+    if (skip !== "colours" && state.colours.size && !state.colours.has(colourBucket(p))) return false;
     if (state.q && !p.id.toLowerCase().includes(state.q) && !p.source_label.toLowerCase().includes(state.q)) return false;
     if (skip !== "kind" && state.kind.size && !state.kind.has(p.kind)) return false;
     if (skip !== "theme" && state.theme.size && !themes(p).some((s) => state.theme.has(s))) return false;
@@ -146,7 +181,7 @@
     if (skip !== "group" && state.group.size && !state.group.has(group(p))) return false;
     for (const [k] of FACETS) if (skip !== k && state[k].size && !state[k].has(facet(k)(p))) return false;
     if (skip !== "sym") {
-      for (const s of state.sym) if (s === "none" ? !isAsym(p) : !p[s]) return false;
+      for (const s of state.sym) if (!hasSymmetry(p, s)) return false;
     }
     for (const [key, [lo, hi]] of Object.entries(state.range)) {
       if (p[key] < lo - 1e-9 || p[key] > hi + 1e-9) return false;
@@ -191,13 +226,15 @@
     grid.replaceChildren(frag);
     $("count").textContent = `Showing ${shown.length} of ${data.length} patterns`;
     counts($("f-kind"), "kind", (p) => p.kind);
+    counts($("f-colours"), "colours", colourBucket);
+    counts($("f-holder"), "holder", holdingInstitution);
     counts($("f-source"), "source", (p) => p.source);
     counts($("f-theme"), "theme", themes);
     counts($("f-subject"), "subject", subjects);
     counts($("f-coll"), "coll", (p) => p.collection || "iceland");
     counts($("f-group"), "group", group);
     for (const [k] of FACETS) if ($("f-" + k)) counts($("f-" + k), k, facet(k));
-    counts($("f-sym"), "sym", (p) => (isAsym(p) ? ["none"] : SYM.map((s) => s[0]).filter((k) => p[k])));
+    counts($("f-sym"), "sym", (p) => SYM_FILTERS.map(([key]) => key).filter((key) => hasSymmetry(p, key)));
     const active = FILTER_KEYS.reduce((n, k) => n + state[k].size, 0) + (state.q ? 1 : 0);
     $("active-n").textContent = active ? `(${active} on) · ${shown.length} shown` : `· ${shown.length} patterns`;
     saveUrl();
@@ -499,7 +536,8 @@
     data = state.wip ? all : all.filter((p) => !isWip(p));
     const kinds = Object.keys(KIND_LABELS).filter((k) => json.kinds[k]);
     chips($("f-kind"), "kind", kinds.map((k) => [k, KIND_LABELS[k]]));
-    chips($("f-sym"), "sym", SYM.map(([k, l, t]) => [k, l, null, t]));
+    chips($("f-colours"), "colours", ["2", "3", "4", "5+"].map((count) => [count, count]));
+    chips($("f-sym"), "sym", SYM_FILTERS.map(([k, l, t]) => [k, l, null, t]));
     THEMES = json.themes || {};
     if (Object.keys(THEMES).length) {
       chips($("f-theme"), "theme", [...Object.entries(THEMES), ["unclear", "Not sure"], ["unsorted", "Not yet sorted"]]);
@@ -534,6 +572,8 @@
       const colls = regions.map((r) => [r.region, r.short || r.label, null, r.note])
         .filter(([c]) => data.some((p) => (p.collection || "iceland") === c));
       chips($("f-coll"), "coll", colls);
+      const holders = [...new Set(all.map(holdingInstitution))].sort((a, b) => a.localeCompare(b, "is"));
+      chips($("f-holder"), "holder", holders.map((holder) => [holder, holder]));
       $("f-coll").closest("details").hidden = colls.length < 2;
       const inPool = new Set(data.map((p) => p.source));
       for (const v of [...state.source]) if (!inPool.has(v)) state.source.delete(v);
