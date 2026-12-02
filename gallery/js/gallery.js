@@ -64,7 +64,7 @@
 
   // Facets measured from the chart itself (scripts/facets.py) and look-alike families
   // (analysis/subjects/families.R): no labels, see the Methods page.
-  const FACETS = [["family", "Look-alike family"], ["fit", "Fit on 85 needles"], ["outline", "Outline"], ["stroke", "Stroke"], ["open", "Openness"]];
+  const FACETS = [["family", "Look-alike family"], ["outline", "Outline"], ["stroke", "Stroke"], ["open", "Openness"]];
   const FILTER_KEYS = ["kind", "theme", "subject", "sym", "group", "source", "coll", "colours", "holder", ...FACETS.map((f) => f[0])];
 
   const $ = (id) => document.getElementById(id);
@@ -435,7 +435,7 @@
       fact("Main group", p.themes && p.themes.length ? p.themes.map((k) => THEMES[k] || k).join(", ") : null) +
       fact("Subject", p.subjects && p.subjects.length ? p.subjects.map((k) => SUBJECTS[k] || k).join(", ") : null) +
       fact("Look-alike family", p.family ? `${p.family} (${(FAMILIES[p.family] || {}).n || "?"} charts; close family ${p.close})` : null) +
-      fact("Look", p.facets ? ["outline", "stroke", "open", "fit"].map((k) => (FACET_LABELS[k] || {})[p.facets[k]] || p.facets[k]).join(", ") : null) +
+      fact("Look", p.facets ? ["outline", "stroke", "open"].map((k) => (FACET_LABELS[k] || {})[p.facets[k]] || p.facets[k]).join(", ") : null) +
       (p.kind === "alphabet"
         ? fact("As a font", p.font_page
             ? `<a href="${p.font_page}" target="_blank" rel="noopener">this alphabet as a TrueType font</a>, from <a href="${p.font_repo}" target="_blank" rel="noopener">Sjónabókarstafróf</a>`

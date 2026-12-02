@@ -679,7 +679,7 @@ class Gallery:
         return subjects, themes
 
     def add_facets(self, records):
-        """Line, openness, outline and size words for every chart (facets.py)."""
+        """Line, openness and outline words for every chart (facets.py)."""
         by_id = {p.id: p for p in self.patterns}
         for r in records:
             p = by_id[r["id"]]

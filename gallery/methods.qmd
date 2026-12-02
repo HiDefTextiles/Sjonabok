@@ -327,7 +327,6 @@ related charts for [pattern synthesis](https://github.com/HiDefTextiles/pattern-
 | Filter | What it measures | Words |
 |---|---|---|
 | Look-alike family | The distances weighted as below; Ward clustering, motifs and bands separately; the number of families chosen by how stable they are | M1 to M4 for motifs, B1 to B3 for bands, with 24 close families in each part |
-| Fit on 85 needles | A motif's width; a band's height across. With a band on both edges the motif corridor is 85 minus twice the band height | Motif up to 20, 21–40, 41–60, over 60 wide; band up to 7, 8–12, 13–17, over 17 rows |
 | Outline | The figure with its holes filled: does it fill 82% or more of its box? | Fills its square, Stands free, Band |
 | Stroke | The middle length of the runs of filled cells along rows and columns | Thin (under 1.5 cells), Double, Bold (2.5 or more) |
 | Openness | Small enclosed openings per 100 filled cells. A tile or band is counted repeated, so openings across an edge count; a free-standing figure is counted once | Closed (under 1), Some openings, Lacy (5 or more) |

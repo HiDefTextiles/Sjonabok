@@ -17,10 +17,6 @@ them from the charts, and the thresholds are written here.
              counted once, because repeating it only adds gaps between copies
     outline  Fills its square (the figure with holes filled covers 82% or
              more of its box), Stands free, or Band
-    fit      for knitting on 85 needles: a motif by its width (Up to 20, 21
-             to 40, 41 to 60, Over 60 cells), a band by its height across
-             (Up to 7, 8 to 12, 13 to 17, Over 17 rows). With a band on both
-             edges the motif corridor is 85 minus twice the band height
 
 The thresholds were set by looking at the distribution over all 600 charts
 and at examples, then rounded; see the Methods page. Earlier words for line
@@ -38,9 +34,6 @@ LABELS = {
     "stroke": {"thin": "Thin", "double": "Double", "bold": "Bold"},
     "open": {"closed": "Closed", "some": "Some openings", "lacy": "Lacy"},
     "outline": {"square": "Fills its square", "free": "Stands free", "band": "Band"},
-    "fit": {"m20": "Motif up to 20 wide", "m40": "Motif 21–40 wide", "m60": "Motif 41–60 wide",
-            "m99": "Motif over 60 wide", "b7": "Band up to 7 rows", "b12": "Band 8–12 rows",
-            "b17": "Band 13–17 rows", "b99": "Band over 17 rows"},
 }
 
 
@@ -135,13 +128,7 @@ class Facets:
         op = self.open_measure()
         opening = "closed" if op < 1.0 else "lacy" if op >= 5.0 else "some"
         outline = "band" if self.band else "square" if self.fill() >= 0.82 else "free"
-        h, w = self.m.shape
-        if self.band:
-            across = w if self.kind == "vertical band" else h
-            fit = "b7" if across <= 7 else "b12" if across <= 12 else "b17" if across <= 17 else "b99"
-        else:
-            fit = "m20" if w <= 20 else "m40" if w <= 40 else "m60" if w <= 60 else "m99"
-        return {"stroke": stroke, "open": opening, "outline": outline, "fit": fit}
+        return {"stroke": stroke, "open": opening, "outline": outline}
 
     def measures(self):
         """The raw numbers behind the words (for checking thresholds)."""
