@@ -17,8 +17,8 @@
 // from onAccept, with Consent Mode analytics granted and ads denied. YouTube
 // iframes carry data-name="youtube" data-src=... (filters/consent-embeds.lua
 // on the main site) and show a "load video" notice until accepted.
-// The choice is stored in localStorage ("hidef-consent"), shared by all three
-// sites on hideftextiles.github.io. Links to #analytics-settings reopen it.
+// The choice is stored in localStorage ("hidef-consent"), per origin: shared by
+// the Sjónabók sites on sjonabok.github.io; the HiDef textíll site asks separately. Links to #analytics-settings reopen it.
 // Pages shown in an iframe never show the notice and never track.
 (function () {
   "use strict";

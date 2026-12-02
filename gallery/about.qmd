@@ -359,8 +359,8 @@ works like the one on hi.is and uses the same open-source consent manager,
 
 The Jost typeface is hosted on the site itself, so nothing is loaded from Google Fonts.
 
-Your choice is kept in your own browser and also applies to the other Sjónabók sites on
-sjonabok.github.io (the font gallery and the dataset pages). You can change it any time with **Cookie settings** in the footer. When the
+Your choice is kept in your own browser. Your choice applies to the Sjónabók sites on
+sjonabok.github.io; the HiDef textíll site asks separately. You can change it any time with **Cookie settings** in the footer. When the
 gallery is shown inside the [HiDef textíll](https://hideftextiles.github.io/) site, it does not
 count visits at all.
 
