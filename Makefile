@@ -68,6 +68,19 @@ $(PARENT_DIR)/repeats.csv: $(wildcard $(TXT_DIR)/*.txt) extract_repeats.py patte
 
 .PHONY: originals repeats
 
+# ── Seamless repeats of cut-out motifs (committed) ──────────────────────────
+# make lattices : patterns/lattices.csv, the lattice on which a motif cut out
+#                 of an all-over pattern (e.g. a diamond turned 45°) repeats
+#                 without breaks; the gallery's repeat view uses it
+LATTICE_DIRS = $(MIN_DIR) $(PARENT_DIR)/colour $(PARENT_DIR)/books
+
+lattices: $(PARENT_DIR)/lattices.csv
+
+$(PARENT_DIR)/lattices.csv: $(foreach d,$(LATTICE_DIRS),$(wildcard $(d)/*.txt)) extract_lattices.py pattern_processing/motif_lattice.py
+	python3 extract_lattices.py $@ $(LATTICE_DIRS)
+
+.PHONY: lattices
+
 # ── Charts with several kinds of mark (committed) ───────────────────────────
 # make marks : read the EPS pages whose charts mix marks (diamond, cross,
 #              circled cross, dot, half cell) into colour-digit charts in
@@ -92,7 +105,7 @@ SYMMETRY_SVG = $(GALLERY)/img/symmetry/p1.svg
 
 BOOKS_DIR = $(PARENT_DIR)/books
 ALPHABET_DIR = $(PARENT_DIR)/alphabets
-$(GALLERY_DATA): $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/regions.csv books/books.csv $(PARENT_DIR)/repeats.csv $(GALLERY)/scripts/build_gallery.py pattern_processing/pattern_to_png.py pattern_processing/repeat_unit.py
+$(GALLERY_DATA): $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR)/*.txt) $(wildcard $(COLOUR_DIR)/*.txt) $(wildcard $(ALPHABET_DIR)/*.txt) $(ALPHABET_DIR)/alphabets.csv $(GALLERY)/regions.csv books/books.csv $(PARENT_DIR)/repeats.csv $(PARENT_DIR)/lattices.csv $(GALLERY)/scripts/build_gallery.py pattern_processing/pattern_to_png.py pattern_processing/repeat_unit.py
 	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
 
 gallery-data: $(GALLERY_DATA)

@@ -84,6 +84,12 @@ colour charts and alphabet sheets described below (`patterns/colour/`, `patterns
   `close` is how many columns of the unit's start to add after whole units so the strip mirrors
   exactly end to end (0 or 1; empty when the band has no mirror), for frame sides that meet the
   corners the same way.
+- `patterns/lattices.csv` lists the motifs that are a piece cut out of an all-over pattern (often a
+  diamond turned 45°, e.g. `thjmsth_116_622`): `name, step, shift, drop`. Copies repeat `step` cells
+  apart across, and each next row of copies moves `shift` across and `drop` down, measured on the chart
+  with its empty margin cut off; where copies overlap they carry the same marks. The gallery's repeat
+  view uses it, so the stitches run on across the joins. `make lattices` rebuilds it
+  (`extract_lattices.py`, `pattern_processing/motif_lattice.py`).
 - `patterns/txt/` holds the full charts as digitised from the book. It is git-ignored; `make originals`
   restores it from git history, and `make repeats` rebuilds `patterns/min` and the manifest from it.
 

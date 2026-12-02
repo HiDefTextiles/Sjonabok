@@ -10,6 +10,10 @@ A band listed in patterns/repeats.csv with status "unit" is stored as one
 repeat unit; its type and repeat come from the manifest, and its images
 show the unit repeated a few times.
 
+A motif listed in patterns/lattices.csv is a piece cut out of an all-over
+pattern (often a diamond turned 45°); the gallery repeats it on that lattice
+so the stitches run on across the joins, instead of with a spacer.
+
 Output (all generated, not committed):
     <out>/patterns.json        one record per pattern, plus summary tables
     <out>/thumb/<id>.png       gallery thumbnail
@@ -46,6 +50,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from pattern_processing.pattern_to_png import COLOR_PALETTE  # noqa: E402
 from pattern_processing.repeat_unit import RepeatUnit, find_period  # noqa: E402
+from pattern_processing.motif_lattice import Lattice  # noqa: E402
 
 TOLERANCE = 0.98          # share of cells that must agree for a symmetry
 THUMB_PX = 240            # target size of the longest thumbnail side
@@ -205,6 +210,7 @@ class Pattern:
         self.repeat = None
         self.frieze = None
         self.point = None
+        self.lattice = None    # seamless repeat of a piece cut from an all-over pattern
         self.sym = {}
 
     # ── reading ──────────────────────────────────────────────────────────
@@ -497,6 +503,7 @@ class Pattern:
             "unit": bool(self.unit_row),
             "show": [int(self.display.shape[1]), int(self.display.shape[0])],
             "period": self.period,
+            "lattice": self.lattice.as_list() if self.lattice else None,
             "repeat_status": self.repeat.status if self.repeat else None,
             "repeat_mismatch": self.repeat.mismatch if self.repeat else None,
             "frieze": self.frieze,
@@ -546,6 +553,9 @@ class Gallery:
         for d in extra:                       # e.g. patterns/books, patterns/colour
             paths += sorted(p for p in Path(d).glob("*.txt") if "." not in p.stem)   # not <chart>.marks.txt
         self.patterns = [Pattern(p, units.get(p.stem)) for p in paths]
+        lattices = self.read_lattices(Path(txt_dir).parent / "lattices.csv")
+        for p in self.patterns:
+            p.lattice = lattices.get(p.id)
         if alphabets:
             self.patterns += [Pattern(p, alphabet=True) for p in sorted(Path(alphabets).glob("*.txt"))]
 
@@ -556,6 +566,16 @@ class Gallery:
             return {}
         with open(path, newline="") as f:
             return {r["name"]: r for r in csv.DictReader(f) if r["status"] == "unit"}
+
+    @staticmethod
+    def read_lattices(path):
+        """Seamless repeats of motifs cut out of an all-over pattern
+        (extract_lattices.py)."""
+        if not path.exists():
+            return {}
+        with open(path, newline="") as f:
+            return {r["name"]: Lattice(int(r["step"]), int(r["shift"]), int(r["drop"]))
+                    for r in csv.DictReader(f)}
 
     def build(self):
         for sub in ("thumb", "png", "txt"):
