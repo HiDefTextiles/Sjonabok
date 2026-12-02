@@ -53,6 +53,7 @@ include-after-body:
 <label class="d-chart-only"><input id="d-grid" type="checkbox" checked> Grid</label>
 <span id="d-colours" class="swatches d-chart-only" aria-label="Colours"></span>
 <label class="d-chart-only" title="Show the pattern repeated, to judge how it tiles"><input id="d-tile" type="checkbox"> Repeat</label>
+<span id="d-turn-wrap" hidden><label class="d-chart-only" title="Vertical borders are shown turned a quarter to lie flat; untick to see the chart as drawn in the book"><input id="d-turn" type="checkbox" checked> Turned</label></span>
 </div>
 <div class="d-canvas d-chart-only"><canvas id="d-canvas"></canvas></div>
 <p id="d-cell" class="d-cell d-chart-only">Tap or hover a cell to see its row and column.</p>

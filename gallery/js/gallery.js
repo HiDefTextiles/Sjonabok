@@ -186,7 +186,7 @@
     a.title = `${p.id}: ${KIND_LABELS[p.kind]}, ${p.trim_width}×${p.trim_height}`;
     a.innerHTML = `<span class="thumb"><img loading="lazy" src="${BASE}thumb/${p.id}.png" alt="Pattern ${p.id}"></span>
       <span class="cap"><b>${p.source_label}</b> ${p.printed ? "pl." : "p."} ${p.number}${p.part ? ` · ${p.part}/${p.on_page}` : ""}<br>
-      <small>${KIND_LABELS[p.kind]} · ${p.trim_width}×${p.trim_height}</small></span>`;
+      <small>${KIND_LABELS[p.kind]} · ${p.trim_width}×${p.trim_height}${p.turned ? " · turned" : ""}</small></span>`;
     return a;
   }
 
@@ -213,7 +213,20 @@
   }
 
   // ── detail view ────────────────────────────────────────────────────────
-  const view = { zoom: 8, grid: true, colour: 0, tile: false, matrix: null };
+  const view = { zoom: 8, grid: true, colour: 0, tile: false, turn: false, matrix: null };
+
+  // A vertical border is shown lying down (patterns.json "turned"): the
+  // layout is worked out on the chart as drawn, then turned a quarter
+  // anticlockwise, so the top row becomes the left column. Cell read-outs
+  // still give the row and column in the chart file.
+  function turned(L) {
+    const src = (x, y) => L.src(L.W - 1 - y, x);
+    return {
+      W: L.H, H: L.W, src,
+      at: (x, y) => L.at(L.W - 1 - y, x),
+      seam: L.seamY, seamY: L.seam ? L.W - L.seam : undefined,
+    };
+  }
 
   // Bounds of the filled area (charts can carry empty margins)
   function inkBounds(m) {
@@ -271,7 +284,7 @@
     if (!m) return;
     const [fg, bg] = COLOURS[view.colour].slice(1);
     const z = view.zoom;
-    const L = view.layout = repeatLayout(m);
+    const L = view.layout = view.turn ? turned(repeatLayout(m)) : repeatLayout(m);
     const cv = $("d-canvas");
     cv.width = L.W * z;
     cv.height = L.H * z;
@@ -334,6 +347,7 @@
           fact("Motif", p.part ? `${p.part} of ${p.on_page} on this page` : null)) +
       fact("File", `<code>${p.id}</code>`) +
       fact("Type", KIND_LABELS[p.kind]) +
+      (p.turned ? fact("Shown", "turned a quarter to lie flat; drawn upright in the book (untick Turned to see it as drawn)") : "") +
       (p.kind === "alphabet"
         ? fact("As a font", p.font_page
             ? `<a href="${p.font_page}" target="_blank" rel="noopener">this alphabet as a TrueType font</a>, from <a href="${p.font_repo}" target="_blank" rel="noopener">Sjónabókarstafróf</a>`
@@ -364,8 +378,12 @@
     $("d-similar").innerHTML = p.similar.filter((s) => byId[s] && (state.wip || !isWip(byId[s])))
       .map((s) => `<a href="#${s}" title="${s}"><img loading="lazy" src="${BASE}thumb/${s}.png" alt="${s}"></a>`)
       .join("");
-    const cw = isMotif(p) ? p.trim_width + 2 * SPACER : p.width;    // drawn chart size
-    const ch = isMotif(p) ? p.trim_height + 2 * SPACER : p.height;
+    view.turn = !!p.turned;
+    $("d-turn").checked = view.turn;
+    $("d-turn-wrap").hidden = !p.turned;
+    let cw = isMotif(p) ? p.trim_width + 2 * SPACER : p.width;    // drawn chart size
+    let ch = isMotif(p) ? p.trim_height + 2 * SPACER : p.height;
+    if (view.turn) [cw, ch] = [ch, cw];
     const room = Math.min(560, $("detail").clientWidth ? $("detail").clientWidth - 70 : innerWidth - 70);
     view.zoom = Math.max(2, Math.min(24, Math.floor(Math.max(room, 200) / cw), Math.floor(560 / ch)));
     $("d-zoom").value = view.zoom;
@@ -426,6 +444,7 @@
     $("d-zoom").addEventListener("input", (e) => { view.zoom = +e.target.value; draw(); });
     $("d-grid").addEventListener("change", (e) => { view.grid = e.target.checked; draw(); });
     $("d-tile").addEventListener("change", (e) => { view.tile = e.target.checked; draw(); });
+    $("d-turn").addEventListener("change", (e) => { view.turn = e.target.checked; draw(); });
     const cellAt = (e) => {
       if (!view.matrix) return;
       const r = e.target.getBoundingClientRect();
