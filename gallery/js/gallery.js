@@ -385,6 +385,28 @@
   }
 
   function setupDetail() {
+    $("d-link").addEventListener("click", async (e) => {
+      e.preventDefault();
+      const status = $("d-link-status");
+      const link = new URL(location.href);
+      link.hash = current.id;
+      try {
+        await navigator.clipboard.writeText(link.href);
+        status.textContent = "Copied!";
+      } catch (error) {
+        const field = document.createElement("textarea");
+        field.value = link.href;
+        field.setAttribute("readonly", "");
+        field.style.position = "fixed";
+        field.style.opacity = "0";
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand("copy");
+        field.remove();
+        status.textContent = copied ? "Copied!" : "Could not copy link.";
+      }
+      window.setTimeout(() => { status.textContent = ""; }, 2000);
+    });
     const sw = $("d-colours");
     COLOURS.forEach(([label, fg, bg], i) => {
       const b = document.createElement("button");
