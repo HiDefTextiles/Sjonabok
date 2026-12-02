@@ -50,7 +50,7 @@ LineDrawingSource (outlines only):
 ```
 
 These are the names used in the code
-([`books/sources/`](https://github.com/HiDefTextiles/Sjonabok/tree/main/books/sources)). The
+([`books/sources/`](https://github.com/sjonabok/Sjonabok/tree/main/books/sources)). The
 first two read the books in the gallery today; the last two are for books we have not read yet.
 
 ## One page, step by step
@@ -142,7 +142,7 @@ pictures above, and checked by eye before it goes into the gallery. Charts that 
 marked *good*, charts that may have a few wrong squares *fair*, and plates the reader cannot yet
 handle (several symbols, heavy shading or bad printing) are left out until they get their own
 translator. The list is in `books/charts.csv` in each book's dataset repository, for
-Sibmacher in [`sjonabok-data-sib1597`](https://github.com/HiDefTextiles/sjonabok-data-sib1597/blob/main/books/charts.csv).
+Sibmacher in [`data-sib1597`](https://github.com/sjonabok/data-sib1597/blob/main/books/charts.csv).
 
 ## More than two kinds of square
 
@@ -176,19 +176,19 @@ reading slip and changed to agree with them.
 ![Part of Sibmacher's band before (left) and after (right) the symmetry check. The squares outlined in orange were changed; they lie beside an ink flaw running down the plate. Since the grid follows the bends of the print, few squares here need the check.](img/reading/sib1597-slips.webp){fig-alt="Two copies of the same enlarged piece of the band with filled squares in pink. On the right, three squares near one column are outlined in orange where the reading was changed."}
 
 The edits are listed one by one in `books/corrections.csv` in the book's dataset repository
-(for Sibmacher [`sjonabok-data-sib1597`](https://github.com/HiDefTextiles/sjonabok-data-sib1597/blob/main/books/corrections.csv))
+(for Sibmacher [`data-sib1597`](https://github.com/sjonabok/data-sib1597/blob/main/books/corrections.csv))
 with the value that was read, so they can always be undone. A chart with many disagreeing squares
 is not edited. It is marked for review, because there the "symmetry" may not really be part of
 the design. The check is
-[`books/slips.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/slips.py).
+[`books/slips.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/slips.py).
 
 ::: {.heimild}
 The charts read from printed books are our interpretation of the scans and are released under
 **CC BY 4.0**. Credit: *Helga Ingimundardóttir, Háskóli Íslands (HiDef Textiles)*, and name the
 book. The books and the Met scans are in the public domain. The readers are
-[`books/digitise.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/digitise.py)
+[`books/digitise.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/digitise.py)
 (ruled grids) and
-[`books/woodcut.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/woodcut.py)
+[`books/woodcut.py`](https://github.com/sjonabok/Sjonabok/blob/main/books/woodcut.py)
 (woodcuts); the pictures on this page are made by
-[`gallery/scripts/reading_examples.py`](https://github.com/HiDefTextiles/Sjonabok/blob/main/gallery/scripts/reading_examples.py).
+[`gallery/scripts/reading_examples.py`](https://github.com/sjonabok/Sjonabok/blob/main/gallery/scripts/reading_examples.py).
 :::

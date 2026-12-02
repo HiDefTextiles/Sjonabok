@@ -19,7 +19,7 @@ The Sjónabók, published by Heimilisiðnaðarfélagið, is a collection of Icel
 - **Snæfríður Ebba Ásgeirsdóttir (@snaefi)** created the original codebase as a **Student Innovation Fund (Nýsköpunarsjóður námsmanna) project**, digitising the bicolour patterns from the EPS files accompanying *Íslensk sjónabók* (2009). The original project and report materials are in the [HiDefTextiles/NSN-2024 repository](https://github.com/HiDefTextiles/NSN-2024).
 - **Helga Ingimundardóttir (@tungufoss)** has since developed the codebase into a scalable, reusable project and added new features and pattern-book sources.
 
-The original digitisation focused on bicolour patterns. The expanded collection can represent varied motifs and multi-colour charts with integer-coded grids such as `0`–`4`. [Issue #9](https://github.com/HiDefTextiles/Sjonabok/issues/9) tracks early processing problems with motifs in source EPS files that use different colours.
+The original digitisation focused on bicolour patterns. The expanded collection can represent varied motifs and multi-colour charts with integer-coded grids such as `0`–`4`. [Issue #9](https://github.com/sjonabok/Sjonabok/issues/9) tracks early processing problems with motifs in source EPS files that use different colours.
 
 ### Institutional acknowledgements
 
@@ -30,13 +30,13 @@ This project acknowledges the following institutions for their invaluable resour
 - **Þjóðminjasafnið (The National Museum of Iceland)**
 ## Where the charts live
 
-Every chart is kept in its own **dataset repository**, `HiDefTextiles/sjonabok-data-<id>`: ten for
+Every chart is kept in its own **dataset repository**, `sjonabok/data-<id>`: ten for
 the Icelandic manuscripts and one per printed European book. They are git submodules of this
 repository under `data/<id>`. This repository holds only the code. Correct or add a chart in its
 dataset repository, then move the submodule pointer here.
 
 ```
-git clone https://github.com/HiDefTextiles/Sjonabok
+git clone https://github.com/sjonabok/Sjonabok
 git submodule update --init      # not --recursive: each dataset repo has this repo as its submodule
 make patterns                    # copy the charts into patterns/ (git-ignored working copy)
 make eps EPS_FROM=<folder>       # optional, local only: put the 2009 CD's EPS originals in data/<id>/eps/
@@ -74,7 +74,7 @@ make all
 ## Gallery website
 The `gallery/` folder holds a [Quarto](https://quarto.org) website for browsing and inspecting the patterns,
 with the same look as the [HiDef textíll site](https://hideftextiles.github.io/). It is published at
-<https://hideftextiles.github.io/Sjonabok/> by the GitHub Action in `.github/workflows/gallery.yml`.
+<https://sjonabok.github.io/Sjonabok/> by the GitHub Action in `.github/workflows/gallery.yml`.
 
 ```
 make gallery-data      # measure each pattern, draw PNGs in the HI palette (gallery/patterns/)
@@ -158,8 +158,8 @@ The 50 alphabet sheets of the book are kept as **one motif each**: the whole she
 letters, numbers, frames and small figures together, as 0/1 charts. They are not split into
 letters here. The gallery's *Alphabets* page has one tab per region and a rainbow overview
 sheet for each. `patterns/alphabets/alphabets.csv` says which sheets have a font (the count is in
-the summary above); each is a TrueType font in [Sjónabókarstafróf](https://github.com/HiDefTextiles/Sjonabok-stafrof)
-([font gallery](https://hideftextiles.github.io/Sjonabok-stafrof/)). `thjmsth_116_628` is runes
+the summary above); each is a TrueType font in [Sjónabókarstafróf](https://github.com/sjonabok/stafrof)
+([font gallery](https://sjonabok.github.io/stafrof/)). `thjmsth_116_628` is runes
 (Futhark): its font maps the runes to the Unicode Runic block, and 4 of its 16 runes are not
 identified yet, so they are not in the font.
 
@@ -186,7 +186,7 @@ down, then to the right, then repeat it to 115 cells, starting 2 cells into the 
 `antidiag`, `rot4`, `mirror`, `turn`, `glide`, `tile` and `pad`; `pattern_processing/fundamental.py`
 explains each one. The `group` column names the exact symmetry: the frieze group of the repeat for
 bands (`p1`, `p11g`, `p1m1`, `p2`, `p2mg`, `p11m`, `p2mm`, read left to right as on the
-[About page](https://hideftextiles.github.io/Sjonabok/about.html#symmetry)) and the point group for
+[About page](https://sjonabok.github.io/Sjonabok/about.html#symmetry)) and the point group for
 motifs (`C1` … `D4`). `seen` is the gallery's group, which forgives 2 % of cells.
 
 Hand-drawn charts are not always exact. A symmetry that almost holds is **never forced**: the seed
