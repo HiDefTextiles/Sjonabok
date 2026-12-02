@@ -379,7 +379,7 @@ Ward's method assumes ordinary (Euclidean) distances, which rank-averaged distan
 use it as a practical rule, checked by the resampling.
 
 Words we tried and dropped after checking random examples by eye: *line* (by filled neighbours;
-double strokes counted as lines), outline *round* and *diamond* (tulips and vases landed there)
+double strokes counted as lines), outline *round* and *diamond* (tulips and vases landed there),
 *detail* (it did not separate simple from intricate charts) and *stroke*, line thickness (most charts were thin, so it hardly narrowed the gallery).
 
 ## Open and repeatable {#reproducible}
