@@ -9,16 +9,25 @@ score each cell by the lightness of its centre, and split the block into
 bands at rows that are solid black (the printed dividers). This is the
 reader that was books/woodcut.py in PR #46.
 """
+import os
+
 import cv2
 import numpy as np
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
-from .base import (Chart, PatternSource, centre_means, deskew, otsu,
+from .base import (Chart, PatternSource, deskew, otsu,
                    paint_cells, paper_level, read_gray)
+from .lattice import Lattice, follow_squares
 
 
 class WoodcutGrid:
+    """The cell grid of one woodcut block. xs, ys are straight, evenly
+    pitched borders; lattice is the grid as cut and printed (borders that
+    bend a little, fitted to the white squares, see lattice.py), and the
+    cells are read on it. bend=False reads on the straight borders."""
+    bend = os.environ.get("SOURCES_BEND", "1") != "0"     # SOURCES_BEND=0: straight lines
+
     def __init__(self, light, page_id):
         self.light, self.page_id = light, page_id
 
@@ -104,7 +113,10 @@ class WoodcutGrid:
         H, W = self.light.shape
         self.xs = self.lines(c[:, 0], px, W)
         self.ys = self.lines(c[:, 1], py, H)
-        s = centre_means(self.light, self.xs, self.ys)
+        self.lattice = Lattice.straight(self.xs, self.ys)
+        if self.bend:
+            self.lattice = follow_squares(c, self.lattice, p)
+        s = self.lattice.centre_means(self.light)
         self.threshold = otsu(s)
         # prints are unevenly inked: compare each cell with the lightest and
         # darkest cells around it (11x11 cells); where all are alike, fall
@@ -201,7 +213,7 @@ class WhiteLineWoodcutSource(PatternSource):
             return
         grid = self.grid
         img = cv2.cvtColor((self.crop * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
-        paint_cells(img, grid.cells, grid.margin, grid.xs, grid.ys)
+        paint_cells(img, grid.cells, grid.margin, grid.xs, grid.ys, lattice=getattr(grid, "lattice", None))
         for i, (a, b, l, r) in enumerate(self.band_spans, 1):
             cv2.rectangle(img, (grid.xs[l], grid.ys[a]), (grid.xs[r], grid.ys[b]), (200, 120, 0), 2)
             cv2.putText(img, f"b{i} {b - a}x{r - l}", (grid.xs[l] + 4, grid.ys[a] + 18),

@@ -5,21 +5,31 @@ square) in its middle. We find grid regions, fit the line positions, and
 score the ink in the middle of every cell. This is the reader that was
 books/digitise.py in PR #46, moved here unchanged in what it computes.
 """
+import os
+
 import cv2
 import numpy as np
 
-from .base import (Chart, PatternSource, centre_means, deskew, otsu,
+from .base import (Chart, PatternSource, deskew, otsu,
                    paint_cells, paper_level, read_gray)
+from .lattice import Lattice, follow_ruling
 
 
 class GridRegion:
-    """One ruled chart on the page: its line positions and cell values."""
+    """One ruled chart on the page: its line positions and cell values.
+
+    xs, ys are the straight, evenly pitched lines of the whole chart;
+    lattice is the grid as printed (lines that bend a little, see
+    lattice.py), which is what the cells are read on. bend=False reads on
+    the straight lines (the reader before the lattice)."""
+    bend = os.environ.get("SOURCES_BEND", "1") != "0"     # SOURCES_BEND=0: straight lines
 
     def __init__(self, ink, box, page_id, index):
         self.ink = ink                      # 0..1 float, ink = 1
         self.x0, self.y0, self.x1, self.y1 = box
         self.page_id, self.index = page_id, index
         self.xs = self.ys = None
+        self.lattice = None
         self.scores = self.cells = None
 
     def tighten(self):
@@ -108,10 +118,16 @@ class GridRegion:
         self.xs, self.ys = keep(self.xs, 0), keep(self.ys, 1)
         return self
 
+    def fit_lattice(self, sub):
+        """Follow every ruling line along its length (lattice.py)."""
+        straight = Lattice.straight(self.xs, self.ys)
+        return follow_ruling(sub, straight, self.px) if self.bend else straight
+
     def score(self):
         """Ink in the middle of each cell, one Otsu threshold per chart."""
         sub = self.ink[self.y0:self.y1, self.x0:self.x1]
-        s = centre_means(sub, self.xs, self.ys)
+        self.lattice = self.fit_lattice(sub)
+        s = self.lattice.centre_means(sub)
         self.scores = s
         self.threshold = otsu(s)
         # cells near the threshold are uncertain
@@ -123,18 +139,24 @@ class GridRegion:
     def trim_frame(self, full=0.9):
         """Drop edge rows/columns that are the printed frame (almost all
         'filled' because of the heavy rule), keeping line lists in step."""
+        top = left = 0
         while self.cells.shape[0] > 2 and self.cells[0].mean() > full:
             self.cells, self.scores, self.margin = self.cells[1:], self.scores[1:], self.margin[1:]
             self.ys = self.ys[1:]
+            top += 1
         while self.cells.shape[0] > 2 and self.cells[-1].mean() > full:
             self.cells, self.scores, self.margin = self.cells[:-1], self.scores[:-1], self.margin[:-1]
             self.ys = self.ys[:-1]
         while self.cells.shape[1] > 2 and self.cells[:, 0].mean() > full:
             self.cells, self.scores, self.margin = self.cells[:, 1:], self.scores[:, 1:], self.margin[:, 1:]
             self.xs = self.xs[1:]
+            left += 1
         while self.cells.shape[1] > 2 and self.cells[:, -1].mean() > full:
             self.cells, self.scores, self.margin = self.cells[:, :-1], self.scores[:, :-1], self.margin[:, :-1]
             self.xs = self.xs[:-1]
+        if self.lattice is not None:
+            h, w = self.cells.shape
+            self.lattice = self.lattice.cells(top, top + h, left, left + w)
 
     @property
     def name(self):
@@ -212,7 +234,7 @@ class RuledGridSource(PatternSource):
         tiles = []
         for g in self._regions:
             img = cv2.cvtColor(g.gray, cv2.COLOR_GRAY2BGR)
-            paint_cells(img, g.cells, g.margin, g.xs, g.ys, g.x0, g.y0)
+            paint_cells(img, g.cells, g.margin, g.xs, g.ys, g.x0, g.y0, lattice=g.lattice)
             cv2.rectangle(img, (g.x0, g.y0), (g.x1, g.y1), (200, 120, 0), 1)
             cv2.putText(img, f"{g.name} {g.cells.shape[0]}x{g.cells.shape[1]}", (6, 18),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, (200, 80, 0), 2)

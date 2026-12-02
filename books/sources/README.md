@@ -22,7 +22,14 @@ PatternSource (abstract: read(), check_image())
 
 The steps every layout shares are in `base.py`: paper level, deskew, the mean of the middle
 half of each cell, Otsu, and the red check overlay. `ruled.py` and `woodcut.py` are the
-readers from PR #46, moved here without changing anything they compute.
+readers from PR #46, moved here, with one change since: cells are read on a `Lattice`
+(`lattice.py`) whose lines bend with the print instead of on straight, evenly spaced lines.
+The ruled reader follows each ruling line along its length; the woodcut reader re-centres the
+grid on the white squares near each crossing. Shifts are smoothed (more along a line than
+across lines) with outliers down-weighted, and capped at 0.45 of a cell. `bend = False` on
+`GridRegion` / `WoodcutGrid` gives the straight lines of PR #46 (what `make sources-check`
+compares against). The check images and the gallery's reading pictures draw the same lattice
+the cells were read on.
 
 ## Use
 
