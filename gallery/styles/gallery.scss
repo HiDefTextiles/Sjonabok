@@ -9,13 +9,20 @@ $hi-light-pink: #F4B8CE;
 // English labels for boxes that hidef.scss labels in Icelandic
 .heimild p:first-child::before { content: "Source"; }
 
-// The gallery page uses the whole width between the screen insets
-// (Quarto adds its own page-columns grid to these elements, hence !important)
+// The gallery page uses the whole width between the screen insets, with no
+// cap: the filters keep their fixed column and the thumbnail grid adds
+// columns as the window widens. (Quarto adds its own page-columns grid to
+// these elements, hence !important; max-width undoes the 860px cap from
+// hi-site.scss.)
 main.content:has(#gallery) {
   grid-column: screen-start-inset / screen-end-inset !important;
-  max-width: 1600px;
+  max-width: none;
   #title-block-header { grid-column: 1 / -1 !important; max-width: 60rem; }
 }
+
+// The fixed HÍ watermark would sit on top of the thumbnails now that the grid
+// reaches the right edge
+body:has(#gallery)::after { display: none; }
 
 #gallery.gallery {
   display: grid;
