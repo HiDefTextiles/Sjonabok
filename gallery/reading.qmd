@@ -173,7 +173,7 @@ in at least 95% of its squares. Then we compare each square with all the squares
 match it to. When three out of four or more of those squares disagree with it, it is taken as a
 reading slip and changed to agree with them.
 
-![Part of Sibmacher's band before (left) and after (right) the symmetry check. The squares outlined in orange were changed. Most lie along an ink flaw running down the plate.](img/reading/sib1597-slips.webp){fig-alt="Two copies of the same enlarged piece of the band with filled squares in pink. On the right, about ten squares in one column are outlined in orange where the reading was changed."}
+![Part of Sibmacher's band before (left) and after (right) the symmetry check. The squares outlined in orange were changed; they lie beside an ink flaw running down the plate. Since the grid follows the bends of the print, few squares here need the check.](img/reading/sib1597-slips.webp){fig-alt="Two copies of the same enlarged piece of the band with filled squares in pink. On the right, three squares near one column are outlined in orange where the reading was changed."}
 
 The edits are listed one by one in
 [`books/corrections.csv`](https://github.com/HiDefTextiles/Sjonabok/blob/main/books/corrections.csv)

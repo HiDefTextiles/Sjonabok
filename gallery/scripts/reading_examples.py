@@ -14,7 +14,6 @@ SCANS_DIR holds the scans by book, e.g. SCANS_DIR/sib1597/DP363485.webp
 (books/fetch.py gets them). Writes small WebP files to OUT_DIR.
 """
 import csv
-import os
 import sys
 from pathlib import Path
 
@@ -60,17 +59,13 @@ class Example:
         self.expected = "\n".join("".join(map(str, row)) for row in m) + "\n"
 
     def check(self, cells):
-        """The reading must equal the chart in patterns/books. Until the
-        charts are re-read on the bent grid (books/sources/lattice.py), the
-        cells that differ are reported; STRICT=1 makes that an error."""
+        """The reading must equal the chart in patterns/books (make reread
+        brings the charts up to date with the reader)."""
         text = "\n".join("".join(map(str, row)) for row in cells) + "\n"
         if text != self.expected:
             exp = np.array([[int(ch) for ch in line] for line in self.expected.split()])
             n = int((exp != cells).sum()) if exp.shape == cells.shape else "shape"
-            msg = f"{self.chart}: reader output differs from patterns/books ({n} cells)"
-            if os.environ.get("STRICT") == "1":
-                raise SystemExit(msg)
-            print("warning:", msg)
+            raise SystemExit(f"{self.chart}: reader output differs from patterns/books ({n} cells); run make reread")
 
     @staticmethod
     def save(img, path, width=None, lossless=False):

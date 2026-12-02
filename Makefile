@@ -174,10 +174,21 @@ slips:
 	python3 books/slips.py find
 	python3 books/slips.py apply
 
+# make reread READ_BOOKS="sib1597 ..." : read the published charts of these
+#              books again with the current reader (the grid that bends with
+#              the print), update books/charts.csv and patterns/books, then
+#              look for slips again in those charts only. Needs books/scans/<book>/.
+READ_BOOKS ?= sib1597 sib1604 quentel1529 schoensperger1529 jobin1600 tagliente1530
+reread:
+	python3 books/slips.py revert
+	python3 -W ignore books/reread.py $(READ_BOOKS)
+	python3 books/slips.py find $$(python3 books/reread.py --charts $(READ_BOOKS))
+	python3 books/slips.py apply
+
 travel: books/travel/shared.csv
 books-map: $(MAP)/web/europe.html
 
-.PHONY: motifs map travel books-map slips
+.PHONY: motifs map travel books-map slips reread
 
 # ── Seeds: smallest piece + symmetry recipe per chart ───────────────────────
 # make seeds       : patterns/seeds.csv (seed, recipe, frieze/point group,
