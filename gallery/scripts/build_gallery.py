@@ -679,7 +679,7 @@ class Gallery:
         return subjects, themes
 
     def add_facets(self, records):
-        """Line, openness and outline words for every chart (facets.py)."""
+        """Openness and outline words for every chart (facets.py)."""
         by_id = {p.id: p for p in self.patterns}
         for r in records:
             p = by_id[r["id"]]
@@ -705,7 +705,7 @@ class Gallery:
                 fam["example"] = r["id"]
             if "stability" in f:
                 fam["stability"] = float(f["stability"])
-            for k in ("outline", "stroke", "open"):
+            for k in ("outline", "open"):
                 w = fam["words"].setdefault(k, {})
                 w[r["facets"][k]] = w.get(r["facets"][k], 0) + 1
         for key, fam in families.items():
@@ -713,7 +713,7 @@ class Gallery:
             band = key.startswith("B")
             first = "Bands" if band else FACET_LABELS["outline"][top["outline"]]
             stable = f", stability {fam['stability']:.2f}" if "stability" in fam else ""
-            fam["label"] = f"{key}: {fam['n']} charts{stable}; mostly {first.lower()}, {FACET_LABELS['stroke'][top['stroke']].lower()} stroke, {FACET_LABELS['open'][top['open']].lower()}"
+            fam["label"] = f"{key}: {fam['n']} charts{stable}; mostly {first.lower()}, {FACET_LABELS['open'][top['open']].lower()}"
         return dict(sorted(families.items(), key=lambda kv: (kv[0][0] != "M", int(kv[0][1:]))))
 
     def add_similar(self, records, k=8):
