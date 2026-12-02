@@ -1,13 +1,11 @@
 ---
 title: "Sjónabók pattern gallery"
-subtitle: "{{< meta counts.total >}} charts from Íslensk sjónabók: {{< meta counts.single >}} two-tone patterns, {{< meta counts.multi >}} multicolour patterns and {{< meta counts.alphabets >}} alphabets, digitised as charts. Charts from printed European pattern books are work in progress; switch them on under Filters. Filter by type, symmetry and source, then open a pattern to inspect it cell by cell."
+subtitle: "The gallery is built on *Íslensk sjónabók* (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands and Þjóðminjasafn Íslands, 2009): {{< meta counts.total >}} charts, {{< meta counts.single >}} two-tone patterns, {{< meta counts.multi >}} multicolour patterns and {{< meta counts.alphabets >}} alphabets, digitised from its 17th to 19th century Icelandic manuscripts. Charts from other European pattern books, mostly printed in the 16th and 17th centuries, are work in progress; switch them on under Filters. Filter by type, symmetry and source, then open a pattern to inspect it cell by cell."
 page-layout: full
 toc: false
 include-after-body:
   - text: <script src="js/gallery.js"></script><script src="js/original.js"></script>
 ---
-
-[Browse and download TXT motifs](motifs/index.html)
 
 ```{=html}
 <div id="gallery" class="gallery">

@@ -9,13 +9,20 @@ $hi-light-pink: #F4B8CE;
 // English labels for boxes that hidef.scss labels in Icelandic
 .heimild p:first-child::before { content: "Source"; }
 
-// The gallery page uses the whole width between the screen insets
-// (Quarto adds its own page-columns grid to these elements, hence !important)
+// The gallery page uses the whole width between the screen insets, with no
+// cap: the filters keep their fixed column and the thumbnail grid adds
+// columns as the window widens. (Quarto adds its own page-columns grid to
+// these elements, hence !important; max-width undoes the 860px cap from
+// hi-site.scss.)
 main.content:has(#gallery) {
   grid-column: screen-start-inset / screen-end-inset !important;
-  max-width: 1600px;
+  max-width: none;
   #title-block-header { grid-column: 1 / -1 !important; max-width: 60rem; }
 }
+
+// The fixed HÍ watermark would sit on top of the thumbnails now that the grid
+// reaches the right edge
+body:has(#gallery)::after { display: none; }
 
 #gallery.gallery {
   display: grid;
@@ -46,7 +53,17 @@ main.content:has(#gallery) {
 
   @media (max-width: 860px) { position: static; max-height: none; }
 
-  .filter-head { display: flex; gap: 0.5rem; margin-bottom: 0.6rem; }
+  // search and Reset stay at the top while the filter list scrolls under them
+  .filter-head {
+    display: flex;
+    gap: 0.5rem;
+    margin: -0.9rem -1rem 0.6rem;
+    padding: 0.9rem 1rem 0.5rem;
+    position: sticky;
+    top: -0.9rem;
+    z-index: 2;
+    background: $hi-paper;
+  }
   .wip-toggle { display: flex; gap: 0.4rem; align-items: baseline; margin: 0 0 0.5rem; font-size: 0.82rem; color: $hi-blue; cursor: pointer; }
   input[type=search] {
     flex: 1;
@@ -410,6 +427,7 @@ td > p:only-child { margin: 0; }
   }
   .filters.open .filter-toggle::after { transform: rotate(180deg); }
   .filter-body { display: none; padding-top: 0.5rem; }
+  .filters .filter-head { margin: 0 -0.8rem 0.6rem; padding: 0.4rem 0.8rem; top: -0.6rem; }
   .filters.open .filter-body { display: block; }
   .chip { padding: 0.3rem 0.65rem; font-size: 0.85rem; }   // easier to tap
 

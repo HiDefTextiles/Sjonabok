@@ -659,5 +659,15 @@
   try { if (window.self !== window.top) document.documentElement.classList.add("embedded"); }
   catch (e) { document.documentElement.classList.add("embedded"); }
 
+  // the footer is fixed on this page (styles/footer.css): keep --footer-h at
+  // its height so the page and the filter panel leave room for it
+  function trackFooter() {
+    const f = document.querySelector("footer.footer");
+    if (!f || !window.ResizeObserver) return;
+    new ResizeObserver(() =>
+      document.documentElement.style.setProperty("--footer-h", f.offsetHeight + "px")).observe(f);
+  }
+
   document.addEventListener("DOMContentLoaded", init);
+  document.addEventListener("DOMContentLoaded", trackFooter);
 })();
