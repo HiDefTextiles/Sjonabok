@@ -26,7 +26,6 @@ website:
   description: "Browse and inspect the Icelandic embroidery patterns and alphabets of Íslensk sjónabók, digitised as charts by HiDef Textiles."
   site-url: https://sjonabok.github.io/Sjonabok/
   repo-url: https://github.com/sjonabok/Sjonabok
-  repo-actions: [issue]
   favicon: img/hi/favicon.svg
   search: true
   navbar:
@@ -51,11 +50,18 @@ website:
         href: https://github.com/sjonabok/Sjonabok
         aria-label: GitHub
   page-footer:
+    # The HÍ logo is drawn in front of the credit by styles/footer.css.
+    # "Report an issue" lives here rather than as a Quarto repo-action, which
+    # put it in the middle of the footer.
     left: |
-      Patterns from *Íslensk sjónabók* (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands,
-      Þjóðminjasafn Íslands, 2009), digitised by [HiDef Textiles](https://hideftextiles.github.io/).
-      The patterns are centuries old and in the public domain.
+      Patterns from historical pattern books and manuscripts, 16th to 19th century:
+      Icelandic manuscripts (*Íslensk sjónabók*, 2009) and printed European books.
+      The originals are in the public domain. Charts and new variations by Helga
+      Ingimundardóttir, Háskóli Íslands ([HiDef Textiles](https://hideftextiles.github.io/)),
+      [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
     right:
+      - text: "Report an issue"
+        href: https://github.com/sjonabok/Sjonabok/issues/new
       - text: "Cookie settings"
         href: "#analytics-settings"
       - text: "HiDef textíll"
@@ -74,6 +80,7 @@ format:
     css:
       - styles/jost/jost.css
       - styles/hi-watermark.css
+      - styles/footer.css
     include-in-header:
       # Cookie consent (Klaro!, as on hi.is) and the Google Tag Manager
       # container shared by the HiDef Textiles sites. Nothing is sent to

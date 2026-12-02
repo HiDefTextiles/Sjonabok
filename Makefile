@@ -159,7 +159,9 @@ reading-examples:
 
 gallery: $(GALLERY_DATA) $(SYMMETRY_SVG) $(COUNTS)
 	cd $(GALLERY) && quarto render
-	python3 dataset-gallery/build.py . $(GALLERY)/_site/motifs --project sjonabok --repository https://github.com/sjonabok/Sjonabok
+# The TXT motifs page (dataset-gallery/build.py --project sjonabok, at _site/motifs)
+# is no longer built: its link was dropped from the gallery, and it read the
+# charts from this repository, which now live in the dataset repositories.
 
 gallery-preview: $(GALLERY_DATA) $(SYMMETRY_SVG) $(COUNTS)
 	cd $(GALLERY) && quarto preview
