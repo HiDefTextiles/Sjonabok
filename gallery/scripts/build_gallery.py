@@ -110,6 +110,24 @@ def read_regions(path=REGIONS_CSV):
 
 REGIONS = read_regions()
 
+# Vertical borders are shown turned a quarter (top of the chart to the left,
+# so it reads left to right as it read top to bottom). Only the images and
+# the zoom view turn; the chart files keep the book's orientation. A
+# vertical band that repeats is turned by default; gallery/turned.csv
+# (id,turn,note) turns other charts (turn=1, e.g. a plate of vertical strips)
+# or keeps one upright (turn=0).
+TURNED_CSV = Path(__file__).resolve().parents[1] / "turned.csv"
+
+
+def read_turned(path=TURNED_CSV):
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {r["id"]: r["turn"].strip() == "1" for r in csv.DictReader(f)}
+
+
+TURNED = read_turned()
+
 
 def country_of(source):
     b = BOOKS.get(source)
@@ -213,6 +231,7 @@ class Pattern:
         # a unit keeps its empty edge columns: they belong to the repeat
         self.trim = self.matrix if unit_row else self.trimmed(self.matrix)
         self.display = self.matrix     # what the images show
+        self.turned = False            # images turned a quarter (see TURNED_CSV)
         m = NAME_RE.match(self.id)
         self.source = m["source"] if m else self.id
         self.number = int(m["number"]) if m else 0
@@ -259,6 +278,7 @@ class Pattern:
             self.measure_motif(t)
         if self.kind == "motif" and self.point == "D4" and 0.8 <= w / h <= 1.25:
             self.kind = "rosette"
+        self.turn()
         self.pieces = self.count_pieces(t)
         self.float_fg = self.longest_run(t, 1)
         self.float_bg = self.longest_run(t, 0)
@@ -279,7 +299,16 @@ class Pattern:
         self.pieces = self.count_pieces(self.matrix)
         self.float_fg = self.longest_run(band, 1)
         self.float_bg = self.longest_run(band, 0)
+        self.turn()
         return self
+
+    def turn(self):
+        """Show a vertical border lying down: a vertical band that repeats,
+        unless gallery/turned.csv says otherwise. One-off upright ornaments
+        (a flower stem) and tall plates of stacked horizontal bands stay
+        as drawn."""
+        default = self.kind == "vertical band" and self.repeats()
+        self.turned = TURNED.get(self.id, default)
 
     @staticmethod
     def classify_shape(h, w):
@@ -445,6 +474,8 @@ class Pattern:
         palette = np.array(pal or COLOR_PALETTE, dtype=np.uint8)
         shown = self.colours if self.display is self.matrix else self.display
         img = palette[shown]
+        if self.turned:
+            img = np.rot90(img)      # anticlockwise: the top row becomes the left column
         return np.kron(img, np.ones((zoom, zoom, 1), dtype=np.uint8))
 
     def save_images(self, out):
@@ -511,7 +542,8 @@ class Pattern:
             "density": round(ones / (tw * th), 3),
             "kind": self.kind,
             "unit": bool(self.unit_row),
-            "show": [int(self.display.shape[1]), int(self.display.shape[0])],
+            "turned": self.turned,
+            "show": [int(self.display.shape[self.turned ^ 1]), int(self.display.shape[self.turned])],
             "period": self.period,
             "repeat_status": self.repeat.status if self.repeat else None,
             "repeat_mismatch": self.repeat.mismatch if self.repeat else None,
