@@ -311,6 +311,27 @@
     const along = current.kind === "vertical band" ? "y" : "x";
     const layout = (W, H, src, extra = {}) =>
       ({ W, H, src, at: (x, y) => { const c = src(x, y); return c ? m[c[1]][c[0]] : "0"; }, ...extra });
+    if (isMotif(current) && current.lattice && view.tile) {
+      // a piece cut out of an all-over pattern (often a diamond, turned 45°):
+      // copies sit on the pattern's own lattice, rows `step` apart, each next
+      // row moved `shift` across and `drop` down; where copies overlap they
+      // carry the same marks, so the stitches run on across the joins
+      const b = inkBounds(m), iw = b.x1 - b.x0 + 1, ih = b.y1 - b.y0 + 1;
+      const [step, shift, drop] = current.lattice;
+      const W = Math.max(2 * step, 2 * iw), H = Math.max(3 * drop, 2 * ih);
+      return layout(W, H, (x, y) => {
+        let hit = null;
+        for (let j = Math.floor(y / drop); j * drop > y - ih; j--) {
+          const cy = y - j * drop, xx = x - j * shift;
+          for (let i = Math.floor(xx / step); i * step > xx - iw; i--) {
+            const c = [b.x0 + xx - i * step, b.y0 + cy];
+            if (m[c[1]][c[0]] !== "0") return c;
+            hit = hit || c;
+          }
+        }
+        return hit;
+      });
+    }
     if (isMotif(current)) {
       // chart: the motif with a 1-cell margin all round; repeat: copies with a
       // 1-cell spacer between them (one repeat = motif + 1 right and below)
@@ -428,7 +449,9 @@
         : fact("Pattern size", `${p.trim_width} × ${p.trim_height} cells`) +
           (isMotif(p)
             ? fact("Chart size", `${p.trim_width + 2 * SPACER} × ${p.trim_height + 2 * SPACER} cells (${SPACER}-cell margin all round)`) +
-              fact("Repeat tile", `${p.trim_width + SPACER} × ${p.trim_height + SPACER} cells (${SPACER}-cell spacer right and below)`)
+              (p.lattice
+                ? fact("Repeat", `all-over: copies every ${p.lattice[0]} cells across, each next row of copies ${p.lattice[1]} across and ${p.lattice[2]} down; edge stitches shared where copies meet`)
+                : fact("Repeat tile", `${p.trim_width + SPACER} × ${p.trim_height + SPACER} cells (${SPACER}-cell spacer right and below)`))
             : p.width !== p.trim_width || p.height !== p.trim_height
               ? fact("Chart size", `${p.width} × ${p.height} cells (with empty margin)`) : "")) +
       fact("Repeat", p.period ? `every ${p.period} cells` + (p.unit ? "" : p.repeat_status
