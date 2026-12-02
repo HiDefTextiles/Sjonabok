@@ -58,7 +58,7 @@ website:
       Icelandic manuscripts (*Íslensk sjónabók*, 2009) and printed European books.
       The originals are in the public domain. Charts and new variations by Helga
       Ingimundardóttir, Háskóli Íslands ([HiDef Textiles](https://hideftextiles.github.io/)),
-      [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [How to credit](about.qmd).
+      [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
     right:
       - text: "Report an issue"
         href: https://github.com/HiDefTextiles/Sjonabok/issues/new
