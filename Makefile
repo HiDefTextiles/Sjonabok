@@ -254,3 +254,9 @@ match-reconstructions:
 	  --scans "$(MATCH_SCAN_DIR)" --cache "$(MATCH_CACHE)" $(MATCH_FLAGS)
 
 .PHONY: match-reconstructions
+
+# ── Subjects (analysis/subjects, see analysis/subjects/README.md) ───────────
+subjects:
+	$(MAKE) -C analysis/subjects
+
+.PHONY: subjects
