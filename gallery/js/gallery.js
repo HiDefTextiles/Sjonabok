@@ -12,6 +12,7 @@
     ["Light pink", "#d61f69", "#F4B8CE"],
     ["Inverse", "#ffffff", "#10099F"],
   ];
+  const ROTATION_FILTER = ["rotation", "Any rotation", "Has half-turn or quarter-turn symmetry"];
   const KIND_LABELS = {
     border: "Border band",
     edging: "Narrow edging",
@@ -38,6 +39,7 @@
     ["none", "No symmetry", "No mirror, turn or glide found"],
   ];
   // Symmetry group codes in plain words; pictures on about.html#symmetry
+  const SYM_FILTERS = [ROTATION_FILTER, ...SYM];
   const GROUP_INFO = {
     p1: "Band: repeats only, every copy faces the same way",
     p11g: "Band: glide, copies flip top to bottom as they repeat, like footprints",
@@ -61,7 +63,7 @@
   ];
 
   const $ = (id) => document.getElementById(id);
-  const state = { kind: new Set(), sym: new Set(), group: new Set(), source: new Set(), coll: new Set(), range: {}, q: "", sort: "name", wip: false };
+  const state = { kind: new Set(), sym: new Set(), group: new Set(), source: new Set(), coll: new Set(), colours: new Set(), holder: new Set(), range: {}, q: "", sort: "name", wip: false };
   // Charts from the European books are still being digitised (work in
   // progress); they are left out unless the "Work in progress" switch is on.
   const isWip = (p) => (p.collection || "iceland") !== "iceland";
@@ -71,6 +73,11 @@
   let current = null;
 
   const isAsym = (p) => !(p.mirror_lr || p.mirror_tb || p.turn180 || p.turn90 || p.diagonal || p.glide);
+  function hasSymmetry(p, key) {
+    if (key === "none") return isAsym(p);
+    if (key === "rotation") return p.turn180 || p.turn90;
+    return p[key];
+  }
   const group = (p) => p.frieze || p.point || "—";
 
   // ── filter controls ────────────────────────────────────────────────────
@@ -102,19 +109,32 @@
       const wrap = document.createElement("div");
       wrap.className = "range";
       wrap.innerHTML = `<span class="lbl">${label}: <output></output></span>
-        <input type="range" min="${lo}" max="${hi}" step="${step}" value="${lo}" aria-label="${label} minimum">
-        <input type="range" min="${lo}" max="${hi}" step="${step}" value="${hi}" aria-label="${label} maximum">`;
+        <div class="range-track">
+          <input type="range" min="${lo}" max="${hi}" step="${step}" value="${lo}" aria-label="${label} minimum">
+          <input type="range" min="${lo}" max="${hi}" step="${step}" value="${hi}" aria-label="${label} maximum">
+        </div>`;
       const [a, b] = wrap.querySelectorAll("input");
+      const track = wrap.querySelector(".range-track");
       const out = wrap.querySelector("output");
       const fmt = (v) => (key === "density" ? Math.round(v * 100) + "%" : v);
       const sync = () => {
-        let x = +a.value, y = +b.value;
-        if (x > y) [x, y] = [y, x];
+        const x = +a.value, y = +b.value;
+        const percent = (v) => hi === lo ? 0 : (v - lo) / (hi - lo) * 100;
+        track.style.setProperty("--lower", `${percent(x)}%`);
+        track.style.setProperty("--upper", `${percent(y)}%`);
         state.range[key] = [x, y];
         out.textContent = `${fmt(x)}–${fmt(y)}`;
       };
-      a.addEventListener("input", () => { sync(); update(); });
-      b.addEventListener("input", () => { sync(); update(); });
+      a.addEventListener("input", () => {
+        if (+a.value > +b.value) a.value = b.value;
+        sync();
+        update();
+      });
+      b.addEventListener("input", () => {
+        if (+b.value < +a.value) b.value = a.value;
+        sync();
+        update();
+      });
       wrap.reset = () => { a.value = lo; b.value = hi; sync(); };
       sync();
       el.appendChild(wrap);
@@ -122,14 +142,29 @@
   }
 
   // ── filtering ──────────────────────────────────────────────────────────
+  function colourBucket(p) {
+    const count = p.colours?.length ?? 1;
+    return count >= 5 ? "5+" : String(count);
+  }
+
+  function holdingInstitution(p) {
+    if (p.book_holder === "Clark Art Institute Library") return "Sterling and Francine Clark Art Institute Library";
+    if (p.book_holder) return p.book_holder;
+    if (p.source.startsWith("thjms")) return "Þjóðminjasafn Íslands";
+    if (p.source === "natmus453") return "Nationalmuseet";
+    return "Unknown";
+  }
+
   function passes(p, skip) {
+    if (skip !== "holder" && state.holder.size && !state.holder.has(holdingInstitution(p))) return false;
+    if (skip !== "colours" && state.colours.size && !state.colours.has(colourBucket(p))) return false;
     if (state.q && !p.id.toLowerCase().includes(state.q) && !p.source_label.toLowerCase().includes(state.q)) return false;
     if (skip !== "kind" && state.kind.size && !state.kind.has(p.kind)) return false;
     if (skip !== "source" && state.source.size && !state.source.has(p.source)) return false;
     if (skip !== "coll" && state.coll.size && !state.coll.has(p.collection || "iceland")) return false;
     if (skip !== "group" && state.group.size && !state.group.has(group(p))) return false;
     if (skip !== "sym") {
-      for (const s of state.sym) if (s === "none" ? !isAsym(p) : !p[s]) return false;
+      for (const s of state.sym) if (!hasSymmetry(p, s)) return false;
     }
     for (const [key, [lo, hi]] of Object.entries(state.range)) {
       if (p[key] < lo - 1e-9 || p[key] > hi + 1e-9) return false;
@@ -169,11 +204,13 @@
     grid.replaceChildren(frag);
     $("count").textContent = `Showing ${shown.length} of ${data.length} patterns`;
     counts($("f-kind"), "kind", (p) => p.kind);
+    counts($("f-colours"), "colours", colourBucket);
+    counts($("f-holder"), "holder", holdingInstitution);
     counts($("f-source"), "source", (p) => p.source);
     counts($("f-coll"), "coll", (p) => p.collection || "iceland");
     counts($("f-group"), "group", group);
-    counts($("f-sym"), "sym", (p) => (isAsym(p) ? ["none"] : SYM.map((s) => s[0]).filter((k) => p[k])));
-    const active = ["kind", "sym", "group", "source", "coll"].reduce((n, k) => n + state[k].size, 0) + (state.q ? 1 : 0);
+    counts($("f-sym"), "sym", (p) => SYM_FILTERS.map(([key]) => key).filter((key) => hasSymmetry(p, key)));
+    const active = ["kind", "sym", "group", "source", "coll", "colours", "holder"].reduce((n, k) => n + state[k].size, 0) + (state.q ? 1 : 0);
     $("active-n").textContent = active ? `(${active} on) · ${shown.length} shown` : `· ${shown.length} patterns`;
     saveUrl();
   }
@@ -193,7 +230,7 @@
   // ── URL state (shareable filters) ──────────────────────────────────────
   function saveUrl() {
     const u = new URLSearchParams();
-    for (const k of ["kind", "sym", "group", "source", "coll"]) if (state[k].size) u.set(k, [...state[k]].join(","));
+    for (const k of ["kind", "sym", "group", "source", "coll", "colours", "holder"]) if (state[k].size) u.set(k, [...state[k]].join(","));
     if (state.q) u.set("q", state.q);
     if (state.sort !== "name") u.set("sort", state.sort);
     if (state.wip) u.set("wip", "1");
@@ -203,7 +240,7 @@
 
   function loadUrl() {
     const u = new URLSearchParams(location.search);
-    for (const k of ["kind", "sym", "group", "source", "coll"]) if (u.get(k)) u.get(k).split(",").forEach((v) => state[k].add(v));
+    for (const k of ["kind", "sym", "group", "source", "coll", "colours", "holder"]) if (u.get(k)) u.get(k).split(",").forEach((v) => state[k].add(v));
     state.q = (u.get("q") || "").toLowerCase();
     state.sort = SORTS[u.get("sort")] ? u.get("sort") : "name";
     state.wip = u.get("wip") === "1";
@@ -464,7 +501,8 @@
     data = state.wip ? all : all.filter((p) => !isWip(p));
     const kinds = Object.keys(KIND_LABELS).filter((k) => json.kinds[k]);
     chips($("f-kind"), "kind", kinds.map((k) => [k, KIND_LABELS[k]]));
-    chips($("f-sym"), "sym", SYM);
+    chips($("f-colours"), "colours", ["2", "3", "4", "5+"].map((count) => [count, count]));
+    chips($("f-sym"), "sym", SYM_FILTERS);
     const groups = [...new Set(all.map(group))].sort();
     chips($("f-group"), "group", groups.map((g) => [g, g, GROUP_INFO[g]]));
     // source and collection chips follow the charts in play
@@ -476,6 +514,8 @@
       const colls = regions.map((r) => [r.region, r.short || r.label, r.note])
         .filter(([c]) => data.some((p) => (p.collection || "iceland") === c));
       chips($("f-coll"), "coll", colls);
+      const holders = [...new Set(all.map(holdingInstitution))].sort((a, b) => a.localeCompare(b, "is"));
+      chips($("f-holder"), "holder", holders.map((holder) => [holder, holder]));
       $("f-coll").closest("details").hidden = colls.length < 2;
       const inPool = new Set(data.map((p) => p.source));
       for (const v of [...state.source]) if (!inPool.has(v)) state.source.delete(v);
@@ -492,7 +532,7 @@
     $("q").addEventListener("input", (e) => { state.q = e.target.value.trim().toLowerCase(); update(); });
     $("sort").addEventListener("change", (e) => { state.sort = e.target.value; update(); });
     $("reset").addEventListener("click", () => {
-      for (const k of ["kind", "sym", "group", "source", "coll"]) state[k].clear();
+      for (const k of ["kind", "sym", "group", "source", "coll", "colours", "holder"]) state[k].clear();
       state.q = ""; $("q").value = "";
       document.querySelectorAll(".range").forEach((r) => r.reset());
       update();
