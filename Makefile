@@ -309,3 +309,12 @@ subjects:
 	$(MAKE) -C analysis/subjects
 
 .PHONY: subjects
+
+# Branch protection on the dataset repos (needs gh signed in as admin).
+# make protect-data-repos            apply to every sjonabok-data-* repo
+# make protect-data-repos DRY=1      show what would change
+# make protect-data-repos REPOS="sjonabok-data-new1600"   only these
+protect-data-repos:
+	repo-admin/protect-data-repos.sh $(if $(DRY),-n) $(REPOS)
+
+.PHONY: protect-data-repos
