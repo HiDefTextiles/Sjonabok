@@ -1,4 +1,4 @@
-# Sjónabok
+# Sjónabók digitiser
 
 ## Overview
 
@@ -19,7 +19,7 @@ The Sjónabók, published by Heimilisiðnaðarfélagið, is a collection of Icel
 - **Snæfríður Ebba Ásgeirsdóttir (@snaefi)** created the original codebase as a **Student Innovation Fund (Nýsköpunarsjóður námsmanna) project**, digitising the bicolour patterns from the EPS files accompanying *Íslensk sjónabók* (2009). The original project and report materials are in the [HiDefTextiles/NSN-2024 repository](https://github.com/HiDefTextiles/NSN-2024).
 - **Helga Ingimundardóttir (@tungufoss)** has since developed the codebase into a scalable, reusable project and added new features and pattern-book sources.
 
-The original digitisation focused on bicolour patterns. The expanded collection can represent varied motifs and multi-colour charts with integer-coded grids such as `0`–`4`. [Issue #9](https://github.com/sjonabok/Sjonabok/issues/9) tracks early processing problems with motifs in source EPS files that use different colours.
+The original digitisation focused on bicolour patterns. The expanded collection can represent varied motifs and multi-colour charts with integer-coded grids such as `0`–`4`. [Issue #9](https://github.com/sjonabok/digitiser/issues/9) tracks early processing problems with motifs in source EPS files that use different colours.
 
 ### Institutional acknowledgements
 
@@ -36,7 +36,7 @@ repository under `data/<id>`. This repository holds only the code. Correct or ad
 dataset repository, then move the submodule pointer here.
 
 ```
-git clone https://github.com/sjonabok/Sjonabok
+git clone https://github.com/sjonabok/digitiser
 git submodule update --init      # not --recursive: each dataset repo has this repo as its submodule
 make patterns                    # copy the charts into patterns/ (git-ignored working copy)
 make eps EPS_FROM=<folder>       # optional, local only: put the 2009 CD's EPS originals in data/<id>/eps/
@@ -84,9 +84,8 @@ make counts            # chart counts for the pages and this README (gallery/_co
 `gallery/` here holds only what makes that data: `gallery/scripts/build_gallery.py` computes the attributes
 used by the filters (type, mirror and turn symmetry, frieze or point group, repeat, size, density, pieces,
 longest float), with its inputs `regions.csv`, `lattices.csv`, `turned.csv`, `layout/` and the manuscript
-map in `gallery/map/`. Generated files are not committed. The old address
-<https://sjonabok.github.io/Sjonabok/> redirects to the new site (`redirect/`, deployed by
-`.github/workflows/gallery.yml`).
+map in `gallery/map/`. Generated files are not committed. Old links to
+<https://sjonabok.github.io/Sjonabok/> are sent to the new site by its 404 page.
 
 ### Charts in the repository
 

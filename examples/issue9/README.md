@@ -1,6 +1,6 @@
 # Multi-symbol chart from issue #9
 
-The scan reader described in [PR #47](https://github.com/sjonabok/Sjonabok/pull/47) and implemented in [PR #49](https://github.com/sjonabok/Sjonabok/pull/49) works from page images, so it does not require an EPS export. `MultiSymbolPlateSource` reads the first image attached to [issue #9](https://github.com/sjonabok/Sjonabok/issues/9) as six ruled chart bands, each 115 columns wide on one shared column grid.
+The scan reader described in [PR #47](https://github.com/sjonabok/digitiser/pull/47) and implemented in [PR #49](https://github.com/sjonabok/digitiser/pull/49) works from page images, so it does not require an EPS export. `MultiSymbolPlateSource` reads the first image attached to [issue #9](https://github.com/sjonabok/digitiser/issues/9) as six ruled chart bands, each 115 columns wide on one shared column grid.
 
 The second image attached to the issue (`issue9-example-2.png`) is not another layout: it is what the old EPS pipeline made of this same page, a 0/1 picture in which the mixed symbols came out as solid blocks and stray dots. It is kept as the "before" for comparison; the band heights it shows (11, 6, 8 and 7 rows for bands 2 to 5) match the reader.
 
