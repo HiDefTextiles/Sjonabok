@@ -325,3 +325,13 @@ protect-data-repos:
 	repo-admin/protect-data-repos.sh $(if $(DRY),-n) $(REPOS)
 
 .PHONY: protect-data-repos
+
+# Serve dataset Pages from the docs branch and drop their deploy workflow
+# (needs gh as admin with the workflow scope: gh auth refresh -s workflow).
+# make pages-from-docs DRY=1                    show what would change
+# make pages-from-docs                          every data-* repo
+# make pages-from-docs REPOS="data-sib1597"     only these
+pages-from-docs:
+	repo-admin/pages-from-docs.sh $(if $(DRY),-n) $(REPOS)
+
+.PHONY: pages-from-docs
