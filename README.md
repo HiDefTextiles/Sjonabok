@@ -71,22 +71,22 @@ make all
 ```
 `make txt` converts every EPS in `data/*/eps/` into `patterns/txt/`.
 
-## Gallery website
-The `gallery/` folder holds a [Quarto](https://quarto.org) website for browsing and inspecting the patterns,
-with the same look as the [HiDef textíll site](https://hideftextiles.github.io/). It is published at
-<https://sjonabok.github.io/Sjonabok/> by the GitHub Action in `.github/workflows/gallery.yml`.
+## Gallery data and website
+The gallery website is its own repo, [sjonabok/sjonabok.github.io](https://github.com/sjonabok/sjonabok.github.io),
+published at <https://sjonabok.github.io/>. It has this repo as its `digitiser/` submodule and the
+dataset repos as `data/<id>` submodules, and asks this repo for the gallery data:
 
 ```
 make gallery-data      # measure each pattern, draw PNGs in the HI palette (gallery/patterns/)
-make gallery           # build the site into gallery/_site
-make gallery-preview   # live preview while editing
+make counts            # chart counts for the pages and this README (gallery/_counts.yml)
 ```
 
-`gallery/scripts/build_gallery.py` computes the attributes used by the filters (type, mirror and turn
-symmetry, frieze or point group, repeat, size, density, pieces, longest float). Generated files are not
-committed. `gallery/scripts/sync-theme.sh` refreshes the shared styles from the main site.
-
-![Gallery](gallery/preview/gallery.webp)
+`gallery/` here holds only what makes that data: `gallery/scripts/build_gallery.py` computes the attributes
+used by the filters (type, mirror and turn symmetry, frieze or point group, repeat, size, density, pieces,
+longest float), with its inputs `regions.csv`, `lattices.csv`, `turned.csv`, `layout/` and the manuscript
+map in `gallery/map/`. Generated files are not committed. The old address
+<https://sjonabok.github.io/Sjonabok/> redirects to the new site (`redirect/`, deployed by
+`.github/workflows/gallery.yml`).
 
 ### Charts in the repository
 
@@ -186,7 +186,7 @@ down, then to the right, then repeat it to 115 cells, starting 2 cells into the 
 `antidiag`, `rot4`, `mirror`, `turn`, `glide`, `tile` and `pad`; `pattern_processing/fundamental.py`
 explains each one. The `group` column names the exact symmetry: the frieze group of the repeat for
 bands (`p1`, `p11g`, `p1m1`, `p2`, `p2mg`, `p11m`, `p2mm`, read left to right as on the
-[About page](https://sjonabok.github.io/Sjonabok/about.html#symmetry)) and the point group for
+[About page](https://sjonabok.github.io/about.html#symmetry)) and the point group for
 motifs (`C1` … `D4`). `seen` is the gallery's group, which forgives 2 % of cells.
 
 Hand-drawn charts are not always exact. A symmetry that almost holds is **never forced**: the seed

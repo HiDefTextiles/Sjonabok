@@ -15,7 +15,7 @@ Counts come straight from the chart files (no measuring, so this is quick):
     wip        patterns/books/*.txt        European books (Work in progress switch)
     books      wip per book code
 
---yaml writes them as Quarto metadata (`counts:`), read by gallery/_quarto.yml
+--yaml writes them as Quarto metadata (`counts:`), read by _quarto.yml in sjonabok/sjonabok.github.io
 through metadata-files, so the pages use {{< meta counts.total >}}.
 --readme rewrites the block between <!-- counts --> and <!-- /counts -->.
 """

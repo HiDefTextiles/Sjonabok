@@ -43,7 +43,7 @@ GRID = np.array((236, 236, 244), float)
 INK = (38, 38, 38)
 FRAME_BAND = "thjms2008-14_522_p3"   # border band for the frame (patterns/repeat)
 OWN_CENTRE = 0   # >0: each book keeps only its centre square of 2*k+1 cells, arms shared (Helga preferred whole figures)
-SITE = "sjonabok.github.io/Sjonabok"
+SITE = "sjonabok.github.io"
 COUNTS = S.HERE / "../../gallery/_counts.yml"   # written by gallery/scripts/counts.py (make counts)
 
 

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Sjónabók gallery has moved</title>
+<meta name="robots" content="noindex">
+<script>
+  // /Sjonabok/<page>#<hash> -> https://sjonabok.github.io/<page>#<hash>
+  var rest = location.pathname.replace(/^\/Sjonabok\/?/i, "");
+  location.replace("https://sjonabok.github.io/" + rest + location.search + location.hash);
+</script>
+<meta http-equiv="refresh" content="0; url=https://sjonabok.github.io/">
+<link rel="canonical" href="https://sjonabok.github.io/">
+</head>
+<body>
+<p>The Sjónabók gallery has moved to <a href="https://sjonabok.github.io/">sjonabok.github.io</a>.</p>
+</body>
+</html>

@@ -258,7 +258,7 @@ def build(dataset, output, repository, project=None):
         title = "Sjónabók"
         fields = (("Collection", "Icelandic manuscript charts and European pattern books"),
                   ("Format", "Plain-text stitch grids"))
-        source = "https://sjonabok.github.io/Sjonabok/about.html"
+        source = "https://sjonabok.github.io/about.html"
         directories = ("patterns/min", "patterns/books", "patterns/colour", "patterns/alphabets")
         charts = {row["name"]: row for row in read_csv(dataset / "books/charts.csv")}
     elif project == "stafrof":
