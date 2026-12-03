@@ -2,7 +2,7 @@
 
 The computer proposes piles of look-alike charts; a person names their
 subject. The method, its reasoning and its limits are explained for a
-general reader on the gallery's **Methods** page (`gallery/methods.qmd`).
+general reader on the gallery's **Methods** page (`methods.qmd` in sjonabok/sjonabok.github.io).
 
 | File | Written by | Kept in git |
 |---|---|---|

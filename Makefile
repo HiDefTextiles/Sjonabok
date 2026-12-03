@@ -120,15 +120,17 @@ marks: $(PATTERNS_STAMP)
 
 .PHONY: marks
 
-# ── Gallery website (gallery/, Quarto) ───────────────────────────────────────
+# ── Gallery data (gallery/) ─────────────────────────────────────────────────
+# The website itself lives in sjonabok/sjonabok.github.io, which has this repo as
+# its digitiser/ submodule and runs `make gallery-data counts DATA_DIR=../data`.
 # make gallery-data : measure every pattern and draw PNGs in the HI palette
-# make gallery      : build the static site into gallery/_site
-# make gallery-preview : live preview while editing
-# make symmetry-examples : redraw the symmetry pictures on the About page
-#                  (small SVGs in gallery/img/symmetry, committed)
+#                     -> gallery/patterns/ (patterns.json, PNGs, overview sheets)
+# make counts       : chart counts -> gallery/_counts.yml and the README
+# make symmetry-examples SITE=<site checkout> : redraw the symmetry pictures on the
+#                  About page (small SVGs in the site's img/symmetry, committed there)
 GALLERY = gallery
 GALLERY_DATA = $(GALLERY)/patterns/patterns.json
-SYMMETRY_SVG = $(GALLERY)/img/symmetry/p1.svg
+SITE ?= ../sjonabok.github.io
 
 BOOKS_DIR = $(PARENT_DIR)/books
 ALPHABET_DIR = $(PARENT_DIR)/alphabets
@@ -144,27 +146,17 @@ $(COUNTS): $(PATTERNS_STAMP) $(wildcard $(MIN_DIR)/*.txt) $(wildcard $(BOOKS_DIR
 
 counts: $(COUNTS)
 
-$(SYMMETRY_SVG): $(GALLERY)/scripts/symmetry_examples.py $(GALLERY)/scripts/build_gallery.py
-	python3 $(GALLERY)/scripts/symmetry_examples.py $(GALLERY)/img/symmetry
-
-symmetry-examples: $(SYMMETRY_SVG)
+symmetry-examples:
+	python3 $(GALLERY)/scripts/symmetry_examples.py $(SITE)/img/symmetry
 
 # make reading-examples SCANS=dir : redraw the pictures on the "How we read
 #                  old pattern books" page from Met scans (SCANS/<book>/<image>.webp,
-#                  books/fetch.py gets them). Small WebP files in gallery/img/reading,
-#                  committed; the script stops if a reading differs from patterns/books.
+#                  books/fetch.py gets them). Small WebP files in the site's img/reading
+#                  (SITE=<site checkout>), committed there; the script stops if a
+#                  reading differs from patterns/books.
 SCANS ?= books/scans
 reading-examples:
-	python3 $(GALLERY)/scripts/reading_examples.py $(SCANS) $(GALLERY)/img/reading
-
-gallery: $(GALLERY_DATA) $(SYMMETRY_SVG) $(COUNTS)
-	cd $(GALLERY) && quarto render
-# The TXT motifs page (dataset-gallery/build.py --project sjonabok, at _site/motifs)
-# is no longer built: its link was dropped from the gallery, and it read the
-# charts from this repository, which now live in the dataset repositories.
-
-gallery-preview: $(GALLERY_DATA) $(SYMMETRY_SVG) $(COUNTS)
-	cd $(GALLERY) && quarto preview
+	python3 $(GALLERY)/scripts/reading_examples.py $(SCANS) $(SITE)/img/reading
 
 # make overview-layout : optimise the two overview sheets (bands: Gurobi, needs
 #                        gurobipy and a licence; motifs: local search, --time as long as you like);
@@ -176,9 +168,9 @@ overview-layout: $(GALLERY_DATA)
 	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
 
 gallery-clean:
-	rm -rf $(GALLERY)/_site $(GALLERY)/.quarto $(GALLERY)/patterns $(COUNTS)
+	rm -rf $(GALLERY)/patterns $(COUNTS)
 
-.PHONY: counts gallery gallery-data gallery-preview gallery-clean symmetry-examples reading-examples overview-layout
+.PHONY: counts gallery-data gallery-clean symmetry-examples reading-examples overview-layout
 
 # ── Manuscript map (gallery/map/, R) ─────────────────────────────────────────
 # make motifs : pick a signature motif per manuscript from patterns/min

@@ -26,7 +26,7 @@ import subjects as S
 from submotifs import OUT, SHIFT
 from variants import Aligner
 
-# HÍ palette (gallery/styles/hi-site.scss); base first, then the figure colours
+# HÍ palette (styles/hi-site.scss in sjonabok/sjonabok.github.io); base first, then the figure colours
 BASE = (16, 9, 159)                 # HÍ blue
 PALETTE = [(214, 31, 105),          # pink
            (45, 210, 192),          # teal

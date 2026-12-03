@@ -6,7 +6,7 @@ copied with the moves of each group: shift, mirror, turn, glide. Every
 picture is checked with the gallery's own classifier, so the code under
 each picture is the code the gallery would give it.
 
-    python3 gallery/scripts/symmetry_examples.py gallery/img/symmetry
+    python3 gallery/scripts/symmetry_examples.py ../sjonabok.github.io/img/symmetry
 """
 import sys
 from pathlib import Path
@@ -164,4 +164,4 @@ def main(out):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "gallery/img/symmetry")
+    main(sys.argv[1] if len(sys.argv) > 1 else "../sjonabok.github.io/img/symmetry")
