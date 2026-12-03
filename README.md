@@ -208,5 +208,12 @@ differ is listed there.
 The patterns are centuries old and in the public domain. Please credit *Íslensk sjónabók*
 (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, 2009) and HiDef Textiles.
 
-## License
-This project is licensed under the [GNU General Public License v3.0](LICENSE), allowing for open collaboration and distribution.
+## Licences
+
+- **Code** (digitiser, scripts, gallery build): [GNU General Public License v3.0](LICENSE).
+- **Charts and new pattern variations** (in the `sjonabok/data-*` repositories and on the
+  gallery): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit:
+  *Helga Ingimundardóttir, Háskóli Íslands (HiDef Textiles)*, and name the source book.
+- **The original patterns** (*Íslensk sjónabók* manuscripts and the printed European
+  pattern books) are in the public domain. Scans and photographs keep the terms of the
+  institution that holds them.
