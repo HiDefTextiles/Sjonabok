@@ -15,7 +15,13 @@ python -m pip install Pillow numpy
 python sjonabok/dataset-gallery/build.py . ../dataset-docs --repository https://github.com/sjonabok/REPOSITORY
 ```
 
-Commit the submodule pin on `main` and the generated site on `docs`. A gallery
+Commit the submodule pin on `main` and the generated site on `docs`.
+
+The pages carry the same blue HÍ header (Sites menu) and footer as the
+Sjónabók gallery and Sjónabókarstafróf, from `chrome.py`. The footer credit is
+built from the source record (title, place, year); Report an issue points at
+the dataset repository. Keep the Sites menu in step with `chrome/sites-menu.yml`
+in HiDefTextiles/hidefTextiles.github.io. A gallery
 update does not require a dataset release.
 
 Keep a counted alphabet as one sheet. Use Stafróf for individual glyphs.

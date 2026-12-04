@@ -11,8 +11,6 @@
 }
 body { margin: 0; }
 .site-header, main { padding-inline: max(1rem, calc((100% - 72rem) / 2)); }
-.site-header { padding-block: .9rem; border-bottom: 1px solid var(--rule); }
-.site-header a { font-weight: 700; }
 main { padding-block: 2rem 4rem; }
 a { color: var(--blue); text-underline-offset: .18em; }
 a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
@@ -117,3 +115,35 @@ nav + h2 { margin-top: 1.5rem; }
 .shape-score.very-high { background: #2dd2c0; color: var(--ink); }
 .shape-score.likely { background: #fac55b; color: var(--ink); }
 .shape-score.fair { background: #d61f69; color: var(--paper); }
+
+/* Shared HÍ header and footer, as on the Sjónabók gallery and Stafróf */
+.site-header {
+  display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
+  background: #10099f; color: #fff; padding-block: .55rem;
+  border-bottom: 4px solid #2dd2c0;
+}
+.site-header .brand img { display: block; height: 2rem; }
+.site-header a { color: #fff; text-decoration: none; font-weight: 600; }
+.site-header a:hover { color: #2dd2c0; }
+.site-nav { display: flex; gap: 1.2rem; flex-wrap: wrap; }
+.sites { margin-left: auto; position: relative; font-weight: 600; }
+.sites summary { cursor: pointer; list-style: none; }
+.sites summary::after { content: " ▾"; font-size: .8em; }
+.sites ul {
+  position: absolute; right: 0; z-index: 10; margin: .5rem 0 0; padding: .3rem 0;
+  list-style: none; background: #fff; border: 1px solid var(--rule); min-width: 16rem;
+  box-shadow: 0 .4rem 1rem rgb(0 0 0 / .12);
+}
+.sites li a { display: block; padding: .35rem 1rem; color: var(--ink); font-weight: 500; }
+.sites li a:hover { color: #10099f; background: var(--panel); }
+.sites li.sep { border-top: 1px solid var(--rule); margin-top: .3rem; padding-top: .3rem; }
+.site-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: .5rem 2rem; flex-wrap: wrap;
+  background: #10099f; color: rgb(255 255 255 / .85); font-size: .82rem; font-weight: 600;
+  padding: .7rem max(1rem, calc((100% - 72rem) / 2));
+}
+.site-footer p { margin: 0; max-width: 46rem; }
+.site-footer a { color: #2dd2c0; }
+.site-footer a:hover { color: #fff; }
+.site-footer nav { display: flex; align-items: center; gap: 1rem; }
+.site-footer .icon svg { width: 1rem; height: 1rem; fill: currentColor; display: block; }
