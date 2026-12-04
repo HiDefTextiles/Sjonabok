@@ -10,7 +10,7 @@ PNG_DIR = $(PARENT_DIR)/png
 # The original EPS figures (2009 CD) are kept in a private repository, never
 # here or in the dataset repos. `make eps` clones it into eps/ (git-ignored)
 # for those with access; only `make txt` and `make marks` need it.
-EPS_REPO ?= git@github.com:sjonabok/sjonabok-eps.git
+EPS_REPO ?= git@github.com:sjonabok/islensk-sjonabok-2009-eps.git
 EPS_DIR ?= eps
 vpath %.eps $(EPS_DIR)
 
