@@ -46,9 +46,9 @@ make patterns                    # copy the charts into patterns/ (git-ignored w
 Do not edit it: `make patterns` overwrites it. Charts written there by `make repeats`, `make seeds` or
 `make marks` must be copied to their dataset repository to be kept. A book chart is included only
 when its book is in `books/books.csv` and its name is `<code>_<plate>[_p<n>]`; the script lists
-what it skipped. The 2009 CD's EPS originals are never committed, neither here nor in the dataset repos.
-Keep them in one local folder beside this clone, `../sjonabok-eps` by default (`make txt EPS_DIR=<folder>`
-for another place); only `make txt` and `make marks` need them.
+what it skipped. The 2009 CD's EPS originals are never committed here or in the dataset repos. They are kept in
+the private repository `sjonabok/sjonabok-eps`; with access, `make eps` clones it into `eps/`
+(git-ignored), and `make txt` and `make marks` read from there (`EPS_DIR=<folder>` for another place).
 
 ## Requirements
 
@@ -69,7 +69,7 @@ use `--help` to see the options for each program. To convert all files in a fold
 make init
 make all 
 ```
-`make txt` converts every EPS in `../sjonabok-eps` (or `EPS_DIR`) into `patterns/txt/`.
+`make txt` converts every EPS in `eps/` (see `make eps`) into `patterns/txt/`.
 
 ## Gallery data and website
 The gallery website is its own repo, [sjonabok/sjonabok.github.io](https://github.com/sjonabok/sjonabok.github.io),

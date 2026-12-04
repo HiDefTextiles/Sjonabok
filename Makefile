@@ -7,11 +7,17 @@ PARENT_DIR = patterns
 TXT_DIR = $(PARENT_DIR)/txt
 MIN_DIR = $(PARENT_DIR)/min
 PNG_DIR = $(PARENT_DIR)/png
-# The original EPS figures (2009 CD) are kept only on your own computer, in
-# one folder beside this clone (never in git or in the dataset repos).
-# Point elsewhere with `make txt EPS_DIR=<folder>`.
-EPS_DIR ?= ../sjonabok-eps
+# The original EPS figures (2009 CD) are kept in a private repository, never
+# here or in the dataset repos. `make eps` clones it into eps/ (git-ignored)
+# for those with access; only `make txt` and `make marks` need it.
+EPS_REPO ?= git@github.com:sjonabok/sjonabok-eps.git
+EPS_DIR ?= eps
 vpath %.eps $(EPS_DIR)
+
+eps:
+	@if [ -d $(EPS_DIR)/.git ]; then git -C $(EPS_DIR) pull --ff-only; else git clone $(EPS_REPO) $(EPS_DIR); fi
+
+.PHONY: eps
 
 # ── Charts from the dataset repositories ────────────────────────────────────
 # make patterns : copy every chart and its metadata from data/* into patterns/
