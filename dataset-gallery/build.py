@@ -16,9 +16,12 @@ from PIL import Image
 
 TEMPLATE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEMPLATE_DIR.parent))
+sys.path.insert(0, str(TEMPLATE_DIR))
 
 from pattern_processing.pattern_to_png import COLOR_PALETTE, apply_color_palette, convert_txt_to_png
 from pattern_processing.utils import read_txt_to_matrix
+
+from chrome import LOGO, footer, header
 
 
 def read_csv(path):
@@ -65,7 +68,7 @@ def source_metadata(dataset):
     return '<h2>Pattern sources</h2>\n      <dl class="pattern-sources">' + "\n".join(entries) + '</dl>'
 
 
-def plate_versions(dataset, output):
+def plate_versions(dataset, output, page_footer=""):
     path = dataset / "books/plate-versions.csv"
     if not path.is_file():
         return ""
@@ -100,7 +103,7 @@ def plate_versions(dataset, output):
         rows.append(f'<section><h3>{escape(plate)}</h3><ul>{thumbnails}</ul></section>')
 
     timeline = Template((TEMPLATE_DIR / "plate-versions.html").read_text(encoding="utf-8"))
-    (output / "plate-versions.html").write_text(timeline.substitute(rows="\n".join(rows)), encoding="utf-8")
+    (output / "plate-versions.html").write_text(timeline.substitute(rows="\n".join(rows), header=header(), footer=page_footer), encoding="utf-8")
     return '<a href="plate-versions.html">Compare plate versions</a>'
 
 
@@ -259,6 +262,8 @@ def build(dataset, output, repository, project=None):
         fields = (("Collection", "Icelandic manuscript charts and European pattern books"),
                   ("Format", "Plain-text stitch grids"))
         source = "https://sjonabok.github.io/about.html"
+        credit = ("Patterns from historical pattern books and manuscripts, 16th to 19th century. "
+                  "The originals are in the public domain")
         directories = ("patterns/min", "patterns/books", "patterns/colour", "patterns/alphabets")
         charts = {row["name"]: row for row in read_csv(dataset / "books/charts.csv")}
     elif project == "stafrof":
@@ -266,6 +271,8 @@ def build(dataset, output, repository, project=None):
         fields = (("Collection", "Alphabet sheets and stitch-chart motifs from Íslensk sjónabók"),
                   ("Format", "Plain-text stitch grids"))
         source = "https://sjonabok.github.io/stafrof/"
+        credit = ("Alphabets from historical pattern books and manuscripts, 16th to 19th century. "
+                  "The originals are in the public domain")
         directories = ("gallery/fonts/source-page-txt", "gallery/patterns/txt")
         charts = {}
     else:
@@ -283,6 +290,10 @@ def build(dataset, output, repository, project=None):
             ("Coverage", book["status"]),
         )
         source = book["record_url"]
+        edition = ", ".join(value for value in (book["place"], book["year"]) if value)
+        credit = (f"Patterns from <i>{escape(book['title'])}</i>"
+                  + (f" ({escape(edition)})" if edition else "")
+                  + ". The original is in the public domain")
         directories = ("patterns/books",)
         charts = {row["name"]: row for row in read_csv(dataset / "books/charts.csv")}
 
@@ -362,6 +373,7 @@ def build(dataset, output, repository, project=None):
             f'<label for="filter-{key}">{label}</label>'
             for key, label in options
         )
+    page_footer = footer(credit, repository)
     stylesheet = (TEMPLATE_DIR / "style.css").read_bytes()
     document = Template((TEMPLATE_DIR / "index.html").read_text(encoding="utf-8"))
     (output / "index.html").write_text(document.substitute(
@@ -370,13 +382,16 @@ def build(dataset, output, repository, project=None):
         metadata=metadata,
         source=escape(source, quote=True),
         pattern_sources=source_metadata(dataset),
-        plate_versions=plate_versions(dataset, output),
+        plate_versions=plate_versions(dataset, output, page_footer),
+        header=header(),
+        footer=page_footer,
         repository=escape(repository, quote=True),
         cards="\n".join(cards),
         pair_filter=pair_filter,
         css_version=sha256(stylesheet).hexdigest()[:12],
     ), encoding="utf-8")
     (output / "style.css").write_bytes(stylesheet)
+    shutil.copyfile(TEMPLATE_DIR / LOGO, output / LOGO)
     (output / ".nojekyll").touch()
     return len(patterns)
 
