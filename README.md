@@ -47,7 +47,7 @@ Do not edit it: `make patterns` overwrites it. Charts written there by `make rep
 `make marks` must be copied to their dataset repository to be kept. A book chart is included only
 when its book is in `books/books.csv` and its name is `<code>_<plate>[_p<n>]`; the script lists
 what it skipped. The 2009 CD's EPS originals are never committed here or in the dataset repos. They are kept in
-the private repository `HiDefTextiles/sjonabok-data-2009-eps`; with access, `make eps` clones it into `eps/`
+the private repository `HiDefTextiles/sjonabok-data-2009-cd`; with access, `make eps` clones it into `eps/`
 (git-ignored), and `make txt` and `make marks` read from there (`EPS_DIR=<folder>` for another place).
 
 ## Requirements
