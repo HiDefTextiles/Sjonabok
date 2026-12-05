@@ -283,9 +283,8 @@ class Poster:
 
     DESIGN_WIDTH = 490.0
 
-    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7, multi="neighbours"):
+    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7, multi="cyclic"):
         self.bands, self.ms, self.fonts, self.multi = bands, manuscripts, fonts, multi
-        self.turn = {}
         self.band_gap, self.column_gap = band_gap, column_gap
 
     # layout in window mm, origin at the window's lower-left corner
@@ -336,7 +335,6 @@ class Poster:
 
     def draw(self, fmt, path):
         L = self.layout(fmt)
-        self.turn = {}
         c = Canvas(str(path), pagesize=(fmt.paper[0] * mm, fmt.paper[1] * mm))
         c.setTitle("Sjónabók: every band in ten Icelandic pattern manuscripts")
         c.setAuthor("Helga Ingimundardóttir, Háskóli Íslands (HiDef Textiles)")
@@ -383,7 +381,7 @@ class Poster:
             x_col = L["x0"] + ci * (length + self.column_gap) * cell
             for band, y in placed:
                 base = HexColor(self.ms.color(band.source))
-                shades = (self.neighbours(band.strip, self.ms.rank(band.source)) if self.multi == "neighbours"
+                shades = (self.cyclic(band.strip, self.ms.rank(band.source)) if self.multi == "cyclic"
                           else self.shades(band.strip, base))
                 for r, row in enumerate(band.strip):
                     y_mm = L["y_top"] - (y + r + 1) * cell
@@ -400,20 +398,39 @@ class Poster:
                                    (x1 - x) * cell, cell * (1.04 if below else 1), stroke=0, fill=1)
                         x = x1
 
-    def neighbours(self, strip, no):
+    @staticmethod
+    def cyclic_steps(counts):
+        """Steps round the colour cycle for marks sorted most used first:
+        0 (the manuscript's own colour), +1, -1, then +2 or -2 for the
+        fourth, and so on outwards, each sign chosen so that the cells in
+        + colours and in - colours stay about equal."""
+        steps, plus, minus = [], 0, 0
+        for i, n in enumerate(counts):
+            if i == 0:
+                step = 0
+            elif i == 1:
+                step = 1
+            elif i == 2:
+                step = -1
+            else:
+                size = 2 + (i - 3) // 2
+                taken = set(steps)
+                options = [st for st in (size, -size) if st not in taken] or [size + 1]
+                step = min(options, key=lambda st: abs((plus + n * (st > 0)) - (minus + n * (st < 0))))
+            plus += n * (step > 0)
+            minus += n * (step < 0)
+            steps.append(step)
+        return steps
+
+    def cyclic(self, strip, no):
         """Charts with several kinds of mark: the most used mark in the
-        manuscript's own colour (so the band reads as its manuscript), the
-        other marks in the colours of the manuscripts two places above and
-        below (wrapping round from 1 to 10). Bands take turns at which side
-        comes first, so about as many borrow from above as from below."""
+        manuscript's own colour, the others in the colours of the
+        manuscripts round it in the cycle (wrapping from 10 to 1)."""
         marks = [v for v in np.unique(strip) if v]
         order = sorted(marks, key=lambda v: (-np.sum(strip == v), v))
-        if len(order) > 1:
-            self.turn[no] = self.turn.get(no, 0) + 1
-        side = -1 if self.turn.get(no, 0) % 2 else 1
-        steps = [0, 2 * side, -2 * side, 4 * side, -4 * side, 5]
+        steps = self.cyclic_steps([int(np.sum(strip == v)) for v in order])
         n = len(self.ms.rows)
-        return {v: HexColor(RAINBOW[(no - 1 + steps[i]) % n]) for i, v in enumerate(order)}
+        return {v: HexColor(RAINBOW[(no - 1 + st) % n]) for v, st in zip(order, steps)}
 
     @staticmethod
     def shades(strip, base):
@@ -473,8 +490,8 @@ class Poster:
         caption = ("Every band that repeats in the ten Icelandic manuscripts of Íslensk sjónabók: "
                    f"borders, edgings and upright bands laid flat, each repeated to {self.bands.length} stitches. "
                    "One colour per manuscript, numbered in time order from the top, so the colour changes run "
-                   "across the columns. " + ("In bands with several kinds of stitch the main stitch keeps its colour and the others borrow the colours two manuscripts above and below."
-                   if self.multi == "neighbours" else "Charts that mix kinds of stitch are shown in shades of their colour."))
+                   "across the columns. " + ("In bands with several kinds of stitch the main stitch keeps its colour and the others borrow the colours of the manuscripts next to it."
+                   if self.multi == "cyclic" else "Charts that mix kinds of stitch are shown in shades of their colour."))
         cy = self.paragraph(c, x0, cy, width, caption, self.fonts["regular"], 4.4 * k, 6.4 * k)
         credit = ("Originals: Þjóðminjasafn Íslands and Nationalmuseet, Copenhagen (public domain), published in "
                   "Íslensk sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, 2009). "
@@ -514,7 +531,7 @@ def main():
     ap.add_argument("--extra", action="append", default=[], help="more chart folders (patterns/colour)")
     ap.add_argument("--format", action="append", choices=sorted(FORMATS), help="paper and mount (repeatable)")
     ap.add_argument("--length", type=int, default=bg.BAND_LENGTH, help="cells of each band shown")
-    ap.add_argument("--multi", choices=["neighbours", "shades"], default="neighbours",
+    ap.add_argument("--multi", choices=["cyclic", "shades"], default="cyclic",
                     help="colours for charts with several kinds of mark")
     ap.add_argument("--suffix", default="", help="added to the file names")
     ap.add_argument("--font", help="Jost variable WOFF2 (the site's styles/jost/jost-latin-wght-normal.woff2)")

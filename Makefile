@@ -182,6 +182,10 @@ overview-layout: $(GALLERY_DATA)
 POSTER_DIR = $(GALLERY)/patterns/poster
 POSTER_FORMATS ?= ikea50x70-a2 rodalm-a1 a2
 POSTER_DPI ?= 60
+# Bands with several kinds of stitch: cyclic = main stitch in the manuscript's
+# colour, the others in the colours next to it (+1, -1, then +-2 balancing the
+# cells); shades = lighter shades of the manuscript's colour.
+POSTER_MULTI ?= cyclic
 # MOCKUP_PHOTO=<frame photo with an empty grey opening, e.g. IKEA LOMVIKEN 50x70>
 # pastes the poster into it (the photo stays out of the repository)
 MOCKUP_FORMAT ?= ikea50x70-a2
@@ -189,7 +193,7 @@ JOST ?= $(SITE)/styles/jost/jost-latin-wght-normal.woff2
 
 poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py $(GALLERY)/scripts/poster_mockup.py
 	python3 $(GALLERY)/scripts/poster_bands.py $(MIN_DIR) $(POSTER_DIR) --extra $(COLOUR_DIR) \
-		$(foreach f,$(POSTER_FORMATS),--format $(f)) --font $(JOST)
+		$(foreach f,$(POSTER_FORMATS),--format $(f)) --font $(JOST) --multi $(POSTER_MULTI)
 	for f in $(POSTER_FORMATS); do \
 		pdftoppm -r $(POSTER_DPI) -png -singlefile $(POSTER_DIR)/poster-bands-$$f.pdf $(POSTER_DIR)/poster-bands-$$f; \
 		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$$f.png $$f \
