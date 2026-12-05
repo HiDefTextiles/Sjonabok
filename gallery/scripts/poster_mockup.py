@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A framed mock-up of the band poster: a picture of how it looks behind
-the white card mount in a 61x91 cm frame (RÖDALM size).
+the white card mount in the frame and mount the format is made for.
 
     python3 gallery/scripts/poster_mockup.py poster-bands-a2.png a2 mockup-a2.png --dpi 60
 
@@ -18,14 +18,13 @@ from poster_bands import FORMATS  # noqa: E402
 
 
 class FramedMockup:
-    FRAME = (630, 930)        # outer size of the frame, mm
-    MOUNT = (610, 910)        # card (picture size without mount), mm
     WOOD = (104, 74, 50)      # walnut effect
     CARD = (250, 249, 246)
     WALL = (226, 223, 216)
 
     def __init__(self, fmt, px_per_mm):
         self.fmt, self.s = fmt, px_per_mm
+        self.FRAME, self.MOUNT = fmt.frame, fmt.card
 
     def px(self, v):
         return int(round(v * self.s))

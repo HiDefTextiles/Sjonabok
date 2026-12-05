@@ -54,6 +54,8 @@ class Format:
     window: tuple
     under: float
     note: str
+    frame: tuple = (630, 930)   # outer size of the frame (for the mock-up)
+    card: tuple = (610, 910)    # outer size of the mount card
 
     @property
     def art(self):
@@ -77,6 +79,12 @@ FORMATS = {
     # A 50x70 cm poster print fills RÖDALM's own mount with no paper margin.
     "50x70": Format("50x70", (500, 700), (490, 690), 5,
                     "50x70 cm print for RÖDALM 61x91 with its own mount"),
+    # IKEA 50x70 frame (outer 52x72): its mount takes a 40x50 cm picture and
+    # shows about 39x49 cm. An A2 sheet (42x59.4) fits the frame, and the
+    # card (5 cm at the sides, 10 cm top and bottom) hides its white margin.
+    "ikea50x70-a2": Format("ikea50x70-a2", (420, 594), (390, 490), 5,
+                           "A2 sheet for an IKEA 50x70 frame with its own mount (opening about 39x49 cm)",
+                           frame=(520, 720), card=(500, 700)),
 }
 
 
@@ -280,27 +288,50 @@ class Poster:
         self.band_gap, self.column_gap = band_gap, column_gap
 
     # layout in window mm, origin at the window's lower-left corner
+    TITLE = 30      # title size (em, mm) at the design width
+    CAP = 0.70      # Jost cap height, share of the em
+
     def layout(self, fmt):
+        """One margin on all four sides of the mount opening: the title's
+        cap line, the band block's sides and the credit's last line all sit
+        the same distance from the card. The band block fills the width;
+        the number of columns is the one that gives the largest cells and
+        still fits, and the height left over is shared between the space
+        above and below the bands."""
         W, H = fmt.window
         k = W / self.DESIGN_WIDTH
-        margin_x, top, bottom = 34 * k, 40 * k, 28 * k
-        header, footer = 66 * k, 96 * k
-        box_w, box_h = W - 2 * margin_x, H - top - header - footer - bottom
+        m = 30 * k
+        L = dict(k=k, W=W, H=H, m=m, left=m, right=W - m)
+        header = self.CAP * self.TITLE * k + 23 * k               # cap line to the rule
+        footer_top = self.footer_height(L)                        # rule above the legend to the last baseline
+        gap_min = 9 * k
+        room = H - 2 * m - header - footer_top - 2 * gap_min
         groups = [self.bands.by_source(r["source"]) for r in self.ms.rows]
         best = None
-        for columns in range(5, 12):
+        for columns in range(4, 14):
             packed = ColumnPacker(columns, self.band_gap).pack(groups)
             cells_w = columns * self.bands.length + (columns - 1) * self.column_gap
             cells_h = max(placed[-1][1] + placed[-1][0].rows for placed in packed if placed)
-            cell = min(box_w / cells_w, box_h / cells_h)
-            if best is None or cell > best[0]:
+            cell = (W - 2 * m) / cells_w
+            if cells_h * cell <= room and (best is None or cell > best[0]):
                 best = (cell, columns, packed, cells_w, cells_h)
+        if best is None:
+            raise SystemExit(f"{fmt.name}: the bands do not fit in the opening")
         cell, columns, packed, cells_w, cells_h = best
-        x0 = (W - cells_w * cell) / 2
-        y_top = H - top - header - (box_h - cells_h * cell) / 2
-        return dict(k=k, W=W, H=H, margin_x=margin_x, top=top, bottom=bottom, header=header,
-                    footer=footer, cell=cell, columns=columns, packed=packed,
-                    x0=x0, y_top=y_top, cells_w=cells_w, cells_h=cells_h)
+        gap = gap_min + (room - cells_h * cell) / 2
+        rule = H - m - header
+        L.update(cell=cell, columns=columns, packed=packed, cells_w=cells_w, cells_h=cells_h,
+                 x0=m, title_base=H - m - self.CAP * self.TITLE * k, rule=rule,
+                 y_top=rule - gap, footer_rule=m + footer_top)
+        return L
+
+    def footer_height(self, L):
+        """Height of the footer from its rule to the last line, measured by
+        drawing it once on a throwaway canvas."""
+        import io
+        probe = Canvas(io.BytesIO())
+        probe.scale(mm, mm)
+        return 1000.0 - self.draw_footer(probe, {**L, "footer_rule": 1000.0})
 
     def draw(self, fmt, path):
         L = self.layout(fmt)
@@ -324,7 +355,7 @@ class Poster:
         c.showPage()
         c.save()
         print(f"{path}: {fmt.note}; {L['columns']} columns, cell {L['cell']:.3f} mm, "
-              f"{len(self.bands.bands)} bands")
+              f"margin {L['m']:.1f} mm, {len(self.bands.bands)} bands")
         return L
 
     def mount_marks(self, c, fmt, w0):
@@ -383,29 +414,24 @@ class Poster:
         return out
 
     def draw_header(self, c, L):
-        k, W, H = L["k"], L["W"], L["H"]
-        x = L["x0"]
-        right = L["x0"] + L["cells_w"] * L["cell"]
-        base = H - L["top"] - 28 * k
-        c.setFillColor(INK)
-        self.text(c, x, base, "Sjónabók", self.fonts["medium"], 30 * k)
+        k, x, right, base = L["k"], L["left"], L["right"], L["title_base"]
+        self.text(c, x, base, "Sjónabók", self.fonts["medium"], self.TITLE * k)
         self.text(c, x, base - 15 * k, "Embroidery bands from ten Icelandic pattern manuscripts, 1600s to 1800s",
                   self.fonts["light"], 8.6 * k)
         n = len(self.bands.bands)
         self.text(c, right, base, f"{n} bands", self.fonts["light"], 8.6 * k, align="right", color=GREY)
         c.setStrokeColor(INK)
         c.setLineWidth(0.35 * k)
-        c.line(x, base - 23 * k, right, base - 23 * k)
+        c.line(x, L["rule"], right, L["rule"])
 
     def draw_footer(self, c, L):
-        k = L["k"]
-        x0 = L["x0"]
-        right = L["x0"] + L["cells_w"] * L["cell"]
+        """Draws from the rule (L["footer_rule"]) down; returns the last baseline."""
+        k, x0, right = L["k"], L["left"], L["right"]
         width = right - x0
-        y = L["bottom"] + L["footer"] - 10 * k
+        y = L["footer_rule"] - 6 * k
         c.setStrokeColor(INK)
         c.setLineWidth(0.35 * k)
-        c.line(x0, y + 6 * k, right, y + 6 * k)
+        c.line(x0, L["footer_rule"], right, L["footer_rule"])
         # legend: two rows of five
         per_row, col_w = 5, width / 5
         sw = 9 * k
@@ -435,7 +461,8 @@ class Poster:
                   "Íslensk sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, 2009). "
                   "Digitised by HiDef Textiles. Arrangement CC BY 4.0 Helga Ingimundardóttir, Háskóli Íslands "
                   "(HiDef Textiles).  sjonabok.github.io")
-        self.paragraph(c, x0, cy - 3 * k, width, credit, self.fonts["light"], 3.5 * k, 5.0 * k, color=GREY)
+        return self.paragraph(c, x0, cy - 3 * k, width, credit, self.fonts["light"], 3.5 * k, 5.0 * k,
+                              color=GREY) + 5.0 * k
 
     # text helpers; sizes in mm of em (1 pt = 0.3528 mm)
     @staticmethod

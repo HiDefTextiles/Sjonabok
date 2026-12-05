@@ -175,11 +175,12 @@ overview-layout: $(GALLERY_DATA)
 #               mock-up) -> gallery/patterns/poster/. Formats (poster_bands.py):
 #               rodalm-a1 = A1 sheet for IKEA RÖDALM 61x91 with its own mount
 #               (opening 49x69 cm); a2 = A2 sheet for a mount cut to 40x56.3 cm;
-#               50x70 = 50x70 cm print for RÖDALM's own mount. Needs reportlab,
+#               50x70 = 50x70 cm print for RÖDALM's own mount; ikea50x70-a2 = A2
+#               sheet for an IKEA 50x70 frame with its own mount (opening ~39x49). Needs reportlab,
 #               and fonttools + brotli for Jost from the site (else Helvetica);
 #               pdftoppm (poppler) for the PNGs.
 POSTER_DIR = $(GALLERY)/patterns/poster
-POSTER_FORMATS ?= rodalm-a1 a2
+POSTER_FORMATS ?= ikea50x70-a2 rodalm-a1 a2
 POSTER_DPI ?= 60
 JOST ?= $(SITE)/styles/jost/jost-latin-wght-normal.woff2
 
