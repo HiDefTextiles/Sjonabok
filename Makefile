@@ -182,6 +182,9 @@ overview-layout: $(GALLERY_DATA)
 POSTER_DIR = $(GALLERY)/patterns/poster
 POSTER_FORMATS ?= ikea50x70-a2 rodalm-a1 a2
 POSTER_DPI ?= 60
+# MOCKUP_PHOTO=<frame photo with an empty grey opening, e.g. IKEA LOMVIKEN 50x70>
+# pastes the poster into it (the photo stays out of the repository)
+MOCKUP_FORMAT ?= ikea50x70-a2
 JOST ?= $(SITE)/styles/jost/jost-latin-wght-normal.woff2
 
 poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py $(GALLERY)/scripts/poster_mockup.py
@@ -192,6 +195,9 @@ poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py $(GALLERY)/scripts/
 		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$$f.png $$f \
 			$(POSTER_DIR)/poster-bands-$$f-framed.png --dpi $(POSTER_DPI); \
 	done
+	$(if $(MOCKUP_PHOTO),pdftoppm -r 150 -png -singlefile $(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT).pdf $(POSTER_DIR)/photo-page && \
+		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/photo-page.png $(MOCKUP_FORMAT) \
+			$(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT)-photo.png --photo $(MOCKUP_PHOTO))
 
 .PHONY: poster
 

@@ -60,15 +60,66 @@ class FramedMockup:
         return img
 
 
+class PhotoMockup:
+    """The poster pasted into the mount opening of a product photo of the
+    frame (e.g. IKEA LOMVIKEN 50x70). The opening is the flat grey area
+    round the photo's centre, found by walking out from the centre while
+    the colour stays the same; or give it as x0,y0,x1,y1 pixels. The photo
+    is not part of the repository: pass your own."""
+
+    def __init__(self, fmt, photo, opening=None, tolerance=6):
+        self.fmt, self.photo = fmt, Image.open(photo).convert("RGB")
+        self.opening = opening or self.find_opening(tolerance)
+
+    def find_opening(self, tolerance):
+        import numpy as np
+        a = np.asarray(self.photo.convert("L")).astype(int)
+        cy, cx = a.shape[0] // 2, a.shape[1] // 2
+        ref = a[cy, cx]
+
+        def run(v, i):
+            same = np.abs(v - ref) < tolerance
+            lo, hi = i, i
+            while lo > 0 and same[lo - 1]:
+                lo -= 1
+            while hi < len(v) - 1 and same[hi + 1]:
+                hi += 1
+            return lo, hi + 1
+
+        x0, x1 = run(a[cy], cx)
+        y0, y1 = run(a[:, cx], cy)
+        return x0, y0, x1, y1
+
+    def render(self, page):
+        x0, y0, x1, y1 = self.opening
+        Wn, Hn = self.fmt.window
+        ox, oy = self.fmt.origin(self.fmt.window)
+        k = page.width / self.fmt.paper[0]
+        left, top = ox * k, (self.fmt.paper[1] - oy - Hn) * k
+        crop = page.crop((round(left), round(top), round(left + Wn * k), round(top + Hn * k)))
+        img = self.photo.copy()
+        img.paste(crop.convert("RGB").resize((x1 - x0, y1 - y0), Image.LANCZOS), (x0, y0))
+        return img
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("page_png")
     ap.add_argument("format", choices=sorted(FORMATS))
     ap.add_argument("out_png")
     ap.add_argument("--dpi", type=float, default=60)
+    ap.add_argument("--photo", help="product photo of the frame with an empty grey opening (not committed)")
+    ap.add_argument("--opening", help="x0,y0,x1,y1 of the opening in the photo (default: found)")
     args = ap.parse_args()
     page = Image.open(args.page_png)
-    FramedMockup(FORMATS[args.format], args.dpi / 25.4).render(page).save(args.out_png, optimize=True)
+    fmt = FORMATS[args.format]
+    if args.photo:
+        opening = tuple(int(v) for v in args.opening.split(",")) if args.opening else None
+        mock = PhotoMockup(fmt, args.photo, opening)
+        print("opening", mock.opening)
+    else:
+        mock = FramedMockup(fmt, args.dpi / 25.4)
+    mock.render(page).save(args.out_png, optimize=True)
     print(args.out_png)
 
 
