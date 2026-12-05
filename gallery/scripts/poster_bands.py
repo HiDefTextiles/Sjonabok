@@ -276,6 +276,78 @@ class Fonts:
         return self.names[key]
 
 
+# ── words ───────────────────────────────────────────────────────────────────
+class Words:
+    """The poster's text in English or Icelandic."""
+
+    TEXT = {
+        "en": dict(
+            tldr="A sjónabók is a hand-drawn book of embroidery patterns. Here are the bands of ten, 1600s to 1800s.",
+            count="{n} bands",
+            item="{when}, {n} bands",
+            undated="undated",
+            unknown="place unknown",
+            now_in="now in {place}",
+            caption=("Every band that repeats in the ten Icelandic manuscripts of Íslensk sjónabók: borders, "
+                     "edgings and upright bands laid flat, each repeated to {length} stitches. One colour per "
+                     "manuscript, numbered in time order from the top, so the colour changes run across the columns. "),
+            cyclic=("In bands with several kinds of stitch the main stitch keeps its colour and the others borrow "
+                    "the colours of the manuscripts next to it."),
+            shades="Bands with several kinds of stitch are shown in shades of their colour.",
+            credit=("Originals: Þjóðminjasafn Íslands and Nationalmuseet, Copenhagen (public domain), published in "
+                    "Íslensk sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, "
+                    "2009). Digitised by HiDef Textiles. Arrangement CC BY 4.0 Helga Ingimundardóttir, Háskóli "
+                    "Íslands (HiDef Textiles).  sjonabok.github.io"),
+            places={},
+        ),
+        "is": dict(
+            tldr="Sjónabók er handteiknuð bók með útsaumsmynstrum. Hér eru bekkirnir úr tíu, frá 17. til 19. öld.",
+            count="{n} bekkir",
+            item="{when}, {n} bekkir",
+            undated="óársett",
+            unknown="staður óþekktur",
+            now_in="nú í {place}",
+            caption=("Allir bekkir sem endurtaka sig í tíu íslenskum handritum Íslenskrar sjónabókar, lagðir flatir "
+                     "og hver endurtekinn í {length} spor. Einn litur fyrir hvert handrit, númeruð í tímaröð ofan "
+                     "frá, svo litaskiptin liggja þvert yfir dálkana. "),
+            cyclic=("Í bekkjum með fleiri en eina gerð spora heldur aðalsporið lit handritsins en hin fá liti "
+                    "handritanna næst því."),
+            shades="Bekkir með fleiri en eina gerð spora eru sýndir í ljósari tónum síns litar.",
+            credit=("Frumrit: Þjóðminjasafn Íslands og Nationalmuseet, Kaupmannahöfn (almenningseign), birt í "
+                    "Íslenskri sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, "
+                    "2009). Skráð stafrænt af HiDef Textiles. Uppsetning CC BY 4.0 Helga Ingimundardóttir, "
+                    "Háskóli Íslands (HiDef Textiles).  sjonabok.github.io"),
+            places={"Copenhagen": "Kaupmannahöfn"},
+        ),
+    }
+
+    def __init__(self, lang):
+        self.lang, self.t = lang, self.TEXT[lang]
+
+    def __getitem__(self, key):
+        return self.t[key]
+
+    def when(self, r):
+        """The manuscript's date in this language."""
+        label = r["when_label"]
+        if label.startswith("no date"):
+            return self.t["undated"]
+        if self.lang == "is":
+            import re
+            label = re.sub(r"(\d+)(st|nd|rd|th) century", r"\1. öld", label)
+            label = label.replace("c. ", "um ")
+        return label
+
+    def place(self, r):
+        place = r["where"]
+        if not place:
+            return self.t["unknown"]
+        place = self.t["places"].get(place, place)
+        if r["place_type"].startswith("held here"):
+            place = self.t["now_in"].format(place=place)
+        return place
+
+
 # ── the poster ──────────────────────────────────────────────────────────────
 class Poster:
     """All sizes are designed for the 49x69 cm opening and scale with the
@@ -283,8 +355,9 @@ class Poster:
 
     DESIGN_WIDTH = 490.0
 
-    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7, multi="cyclic"):
+    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7, multi="cyclic", lang="en"):
         self.bands, self.ms, self.fonts, self.multi = bands, manuscripts, fonts, multi
+        self.words = Words(lang)
         self.band_gap, self.column_gap = band_gap, column_gap
 
     # layout in window mm, origin at the window's lower-left corner
@@ -451,10 +524,12 @@ class Poster:
     def draw_header(self, c, L):
         k, x, right, base = L["k"], L["left"], L["right"], L["title_base"]
         self.text(c, x, base, "Sjónabók", self.fonts["medium"], self.TITLE * k)
-        self.text(c, x, base - 15 * k, "Embroidery bands from ten Icelandic pattern manuscripts, 1600s to 1800s",
-                  self.fonts["light"], 8.6 * k)
         n = len(self.bands.bands)
-        self.text(c, right, base, f"{n} bands", self.fonts["light"], 8.6 * k, align="right", color=GREY)
+        count = self.words["count"].format(n=n)
+        self.text(c, right, base, count, self.fonts["light"], 8.6 * k, align="right", color=GREY)
+        tldr, size = self.words["tldr"], 8.6 * k          # one line: shrink to fit if needed
+        size = min(size, size * (right - x) / pdfmetrics.stringWidth(tldr, self.fonts["light"], size))
+        self.text(c, x, base - 15 * k, tldr, self.fonts["light"], size)
         c.setStrokeColor(INK)
         c.setLineWidth(0.35 * k)
         c.line(x, L["rule"], right, L["rule"])
@@ -480,23 +555,15 @@ class Poster:
             tx = gx + sw + 3 * k
             self.text(c, tx, gy, r["id"], self.fonts["medium"], 5.0 * k)
             nb = len(self.bands.by_source(r["source"]))
-            self.text(c, tx, gy - 6.0 * k, f"{self.ms.when(r)}, {nb} bands", self.fonts["light"], 4.0 * k, color=GREY)
-            place = r["where"] or "place unknown"
-            if r["place_type"].startswith("held here"):
-                place = f"now in {place}"
+            self.text(c, tx, gy - 6.0 * k, self.words["item"].format(when=self.words.when(r), n=nb),
+                      self.fonts["light"], 4.0 * k, color=GREY)
+            place = self.words.place(r)
             self.text(c, tx, gy - 11.2 * k, place, self.fonts["light"], 4.0 * k, color=GREY)
         # caption and credit
         cy = y - 70 * k
-        caption = ("Every band that repeats in the ten Icelandic manuscripts of Íslensk sjónabók: "
-                   f"borders, edgings and upright bands laid flat, each repeated to {self.bands.length} stitches. "
-                   "One colour per manuscript, numbered in time order from the top, so the colour changes run "
-                   "across the columns. " + ("In bands with several kinds of stitch the main stitch keeps its colour and the others borrow the colours of the manuscripts next to it."
-                   if self.multi == "cyclic" else "Charts that mix kinds of stitch are shown in shades of their colour."))
+        caption = self.words["caption"].format(length=self.bands.length) + self.words[self.multi]
         cy = self.paragraph(c, x0, cy, width, caption, self.fonts["regular"], 4.4 * k, 6.4 * k)
-        credit = ("Originals: Þjóðminjasafn Íslands and Nationalmuseet, Copenhagen (public domain), published in "
-                  "Íslensk sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, 2009). "
-                  "Digitised by HiDef Textiles. Arrangement CC BY 4.0 Helga Ingimundardóttir, Háskóli Íslands "
-                  "(HiDef Textiles).  sjonabok.github.io")
+        credit = self.words["credit"]
         return self.paragraph(c, x0, cy - 3 * k, width, credit, self.fonts["light"], 3.5 * k, 5.0 * k,
                               color=GREY) + 5.0 * k
 
@@ -533,6 +600,9 @@ def main():
     ap.add_argument("--length", type=int, default=bg.BAND_LENGTH, help="cells of each band shown")
     ap.add_argument("--multi", choices=["cyclic", "shades"], default="cyclic",
                     help="colours for charts with several kinds of mark")
+    ap.add_argument("--lang", action="append", choices=sorted(Words.TEXT),
+                    help="language of the text (repeatable; default en and is)")
+    ap.add_argument("--png", type=float, metavar="DPI", help="also draw a PNG preview of each PDF at DPI (pypdfium2)")
     ap.add_argument("--suffix", default="", help="added to the file names")
     ap.add_argument("--font", help="Jost variable WOFF2 (the site's styles/jost/jost-latin-wght-normal.woff2)")
     args = ap.parse_args()
@@ -540,10 +610,23 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     ms = Manuscripts()
     bands = BandSet(args.txt_dir, args.extra, args.length, ms)
-    fonts = Fonts(args.font, out / "fonts")
-    poster = Poster(bands, ms, fonts, multi=args.multi)
-    for name in args.format or ["rodalm-a1", "a2"]:
-        poster.draw(FORMATS[name], out / f"poster-bands-{name}{args.suffix}.pdf")
+    fonts = Fonts(args.font, Path(__file__).resolve().parents[2] / "build" / "poster-fonts")
+    for lang in args.lang or ["en", "is"]:
+        poster = Poster(bands, ms, fonts, multi=args.multi, lang=lang)
+        for name in args.format or ["ikea50x70-a2"]:
+            pdf = out / f"poster-bands-{name}-{lang}{args.suffix}.pdf"
+            poster.draw(FORMATS[name], pdf)
+            if args.png:
+                to_png(pdf, pdf.with_suffix(".png"), args.png)
+
+
+def to_png(pdf, png, dpi):
+    """PNG preview of a one-page PDF, with pypdfium2 (a pip wheel), so the
+    site build needs no poppler."""
+    import pypdfium2 as pdfium
+    doc = pdfium.PdfDocument(str(pdf))
+    doc[0].render(scale=dpi / 72).to_pil().convert("RGB").save(png, optimize=True)
+    doc.close()
 
 
 if __name__ == "__main__":

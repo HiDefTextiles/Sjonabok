@@ -171,17 +171,18 @@ overview-layout: $(GALLERY_DATA)
 	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
 
 # make poster : the band sheet set as a print-ready poster for a frame with a
-#               white card mount (vector PDF per format, PNG preview, framed
-#               mock-up) -> gallery/patterns/poster/. Formats (poster_bands.py):
+#               white card mount (vector PDF and PNG preview per format and
+#               language, English and Icelandic) -> gallery/patterns/poster/. Formats (poster_bands.py):
 #               rodalm-a1 = A1 sheet for IKEA RÖDALM 61x91 with its own mount
 #               (opening 49x69 cm); a2 = A2 sheet for a mount cut to 40x56.3 cm;
 #               50x70 = 50x70 cm print for RÖDALM's own mount; ikea50x70-a2 = A2
 #               sheet for an IKEA 50x70 frame with its own mount (opening ~39x49). Needs reportlab,
-#               and fonttools + brotli for Jost from the site (else Helvetica);
-#               pdftoppm (poppler) for the PNGs.
+#               fonttools + brotli for Jost from the site (else Helvetica),
+#               pypdfium2 for the PNGs.
 POSTER_DIR = $(GALLERY)/patterns/poster
-POSTER_FORMATS ?= ikea50x70-a2 rodalm-a1 a2
-POSTER_DPI ?= 60
+POSTER_FORMATS ?= ikea50x70-a2
+POSTER_LANGS ?= en is
+POSTER_DPI ?= 72
 # Bands with several kinds of stitch: cyclic = main stitch in the manuscript's
 # colour, the others in the colours next to it (+1, -1, then +-2 balancing the
 # cells); shades = lighter shades of the manuscript's colour.
@@ -191,19 +192,21 @@ POSTER_MULTI ?= cyclic
 MOCKUP_FORMAT ?= ikea50x70-a2
 JOST ?= $(SITE)/styles/jost/jost-latin-wght-normal.woff2
 
-poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py $(GALLERY)/scripts/poster_mockup.py
+poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py
 	python3 $(GALLERY)/scripts/poster_bands.py $(MIN_DIR) $(POSTER_DIR) --extra $(COLOUR_DIR) \
-		$(foreach f,$(POSTER_FORMATS),--format $(f)) --font $(JOST) --multi $(POSTER_MULTI)
-	for f in $(POSTER_FORMATS); do \
-		pdftoppm -r $(POSTER_DPI) -png -singlefile $(POSTER_DIR)/poster-bands-$$f.pdf $(POSTER_DIR)/poster-bands-$$f; \
-		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$$f.png $$f \
-			$(POSTER_DIR)/poster-bands-$$f-framed.png --dpi $(POSTER_DPI); \
-	done
-	$(if $(MOCKUP_PHOTO),pdftoppm -r 150 -png -singlefile $(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT).pdf $(POSTER_DIR)/photo-page && \
-		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/photo-page.png $(MOCKUP_FORMAT) \
-			$(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT)-photo.png --photo $(MOCKUP_PHOTO))
+		$(foreach f,$(POSTER_FORMATS),--format $(f)) $(foreach l,$(POSTER_LANGS),--lang $(l)) \
+		--font $(JOST) --multi $(POSTER_MULTI) --png $(POSTER_DPI)
 
-.PHONY: poster
+# make poster-mockups : each poster in a drawn frame (and in MOCKUP_PHOTO, if given)
+poster-mockups: poster $(GALLERY)/scripts/poster_mockup.py
+	for f in $(POSTER_FORMATS); do for l in $(POSTER_LANGS); do \
+		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$$f-$$l.png $$f \
+			$(POSTER_DIR)/poster-bands-$$f-$$l-framed.png --dpi $(POSTER_DPI); \
+	done; done
+	$(if $(MOCKUP_PHOTO),python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT)-en.png \
+		$(MOCKUP_FORMAT) $(POSTER_DIR)/poster-bands-$(MOCKUP_FORMAT)-en-photo.png --photo $(MOCKUP_PHOTO))
+
+.PHONY: poster poster-mockups
 
 gallery-clean:
 	rm -rf $(GALLERY)/patterns $(COUNTS)
