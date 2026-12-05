@@ -168,6 +168,8 @@ cython_debug/
 # Working copy of the charts, assembled from the dataset submodules in data/
 # by `make patterns` (full charts in patterns/txt: `make originals` or `make txt`).
 /patterns/
+# EPS originals: private repository cloned by `make eps`
+/eps/
 # Manuscript map: leaflet files are committed with the built page (make map)
 !/gallery/map/web/lib/
 

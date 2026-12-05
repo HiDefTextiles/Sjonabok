@@ -39,7 +39,6 @@ dataset repository, then move the submodule pointer here.
 git clone https://github.com/sjonabok/digitiser
 git submodule update --init      # not --recursive: each dataset repo has this repo as its submodule
 make patterns                    # copy the charts into patterns/ (git-ignored working copy)
-make eps EPS_FROM=<folder>       # optional, local only: put the 2009 CD's EPS originals in data/<id>/eps/
 ```
 
 `patterns/` is built by `assemble_patterns.py` and laid out as before (`min/`, `colour/`,
@@ -47,8 +46,9 @@ make eps EPS_FROM=<folder>       # optional, local only: put the 2009 CD's EPS o
 Do not edit it: `make patterns` overwrites it. Charts written there by `make repeats`, `make seeds` or
 `make marks` must be copied to their dataset repository to be kept. A book chart is included only
 when its book is in `books/books.csv` and its name is `<code>_<plate>[_p<n>]`; the script lists
-what it skipped. The EPS originals are never committed (`*.eps` is ignored, and `eps/` is excluded
-inside each dataset checkout).
+what it skipped. The 2009 CD's EPS originals are never committed here or in the dataset repos. They are kept in
+the private repository `sjonabok/sjonabok-data-2009-cd`; with access, `make eps` clones it into `eps/`
+(git-ignored), and `make txt` and `make marks` read from there (`EPS_DIR=<folder>` for another place).
 
 ## Requirements
 
@@ -69,7 +69,7 @@ use `--help` to see the options for each program. To convert all files in a fold
 make init
 make all 
 ```
-`make txt` converts every EPS in `data/*/eps/` into `patterns/txt/`.
+`make txt` converts every EPS in `eps/` (see `make eps`) into `patterns/txt/`.
 
 ## Gallery data and website
 The gallery website is its own repo, [sjonabok/sjonabok.github.io](https://github.com/sjonabok/sjonabok.github.io),
@@ -128,7 +128,7 @@ these pages were left out of `patterns/min` until now. `convert_marks.py` reads 
 the marks apart (`pattern_processing/eps_marks.py`):
 
 ```
-make marks   # gathers the EPS pages in patterns/colour/pages.csv from data/*/eps/
+make marks   # gathers the EPS pages listed in patterns/colour/pages.csv from EPS_DIR
 make marks          # the same, with the EPS folder in MARKS_EPS_DIR
 ```
 

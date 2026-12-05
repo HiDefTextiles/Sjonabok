@@ -7,14 +7,20 @@ PARENT_DIR = patterns
 TXT_DIR = $(PARENT_DIR)/txt
 MIN_DIR = $(PARENT_DIR)/min
 PNG_DIR = $(PARENT_DIR)/png
-# The original EPS figures (2009 CD) live only on your own computer, in
-# data/<id>/eps/ (not tracked); put them there with `make eps EPS_FROM=<folder>`.
-EPS_DIRS = $(wildcard $(DATA_DIR)/*/eps)
-vpath %.eps $(EPS_DIRS)
+# The original EPS figures (2009 CD) are kept in a private repository, never
+# here or in the dataset repos. `make eps` clones it into eps/ (git-ignored)
+# for those with access; only `make txt` and `make marks` need it.
+EPS_REPO ?= git@github.com:sjonabok/sjonabok-data-2009-cd.git
+EPS_DIR ?= eps
+vpath %.eps $(EPS_DIR)
+
+eps:
+	@if [ -d $(EPS_DIR)/.git ]; then git -C $(EPS_DIR) pull --ff-only; else git clone $(EPS_REPO) $(EPS_DIR); fi
+
+.PHONY: eps
 
 # ── Charts from the dataset repositories ────────────────────────────────────
 # make patterns : copy every chart and its metadata from data/* into patterns/
-# make eps EPS_FROM=<folder> : copy local EPS originals into data/<id>/eps/
 PATTERNS_STAMP = $(PARENT_DIR)/.assembled
 DATA_FILES = $(wildcard $(DATA_DIR)/*/books/charts.csv $(DATA_DIR)/*/patterns/books/*.txt $(DATA_DIR)/*/provenance/*.csv $(DATA_DIR)/*/provenance/marks/*.txt)
 
@@ -25,16 +31,13 @@ $(PATTERNS_STAMP): assemble_patterns.py $(DATA_FILES)
 	python3 assemble_patterns.py $(DATA_DIR) $(PARENT_DIR)
 	touch $@
 
-eps:
-	python3 import_eps.py $(EPS_FROM) --data $(DATA_DIR)
-
-.PHONY: patterns eps
+.PHONY: patterns
 
 init:
 	mkdir -p $(TXT_DIR)
 	mkdir -p $(PNG_DIR)
 
-txt: EPS_FILES = $(wildcard $(DATA_DIR)/*/eps/*.eps)
+txt: EPS_FILES = $(wildcard $(EPS_DIR)/*.eps)
 txt: TXT_FILES = $(patsubst %.eps, $(TXT_DIR)/%.txt, $(notdir $(EPS_FILES)))
 txt: $(TXT_FILES)
 	$(foreach txt_file, $(TXT_FILES), make $(txt_file);)
@@ -115,7 +118,7 @@ COLOUR_DIR = $(PARENT_DIR)/colour
 
 marks: $(PATTERNS_STAMP)
 	rm -rf $(MARKS_EPS_DIR) && mkdir -p $(MARKS_EPS_DIR)
-	tail -n +2 $(COLOUR_DIR)/pages.csv | cut -d, -f1 | while read p; do cp $(DATA_DIR)/*/eps/$$p.eps $(MARKS_EPS_DIR)/; done
+	tail -n +2 $(COLOUR_DIR)/pages.csv | cut -d, -f1 | while read p; do cp $(EPS_DIR)/$$p.eps $(MARKS_EPS_DIR)/; done
 	python3 convert_marks.py $(MARKS_EPS_DIR) $(COLOUR_DIR) --review marks-review.png
 
 .PHONY: marks
