@@ -31,15 +31,19 @@ This project acknowledges the following institutions for their invaluable resour
 ## Where the charts live
 
 Every chart is kept in its own **dataset repository**, `sjonabok/data-<id>`: ten for
-the Icelandic manuscripts and one per printed European book. They are git submodules of this
-repository under `data/<id>`. This repository holds only the code. Correct or add a chart in its
-dataset repository, then move the submodule pointer here.
+the Icelandic manuscripts and one per printed European book. [sjonabok/data](https://github.com/sjonabok/data)
+pins them all together, and is this repository's `data/` submodule, so each dataset is at
+`data/<id>`. This repository holds only the code. Correct or add a chart in its dataset
+repository, move its pin in sjonabok/data, then move the `data/` pin here.
 
 ```
 git clone https://github.com/sjonabok/digitiser
-git submodule update --init      # not --recursive: each dataset repo has this repo as its submodule
+make data                        # sjonabok/data and the dataset repos in it (never --recursive)
 make patterns                    # copy the charts into patterns/ (git-ignored working copy)
 ```
+
+A clone made before `data/` became one submodule still has the old checkouts in `data/<id>`.
+Commit anything left in them first, then run `rm -rf data .git/modules/data && make data` once.
 
 `patterns/` is built by `assemble_patterns.py` and laid out as before (`min/`, `colour/`,
 `alphabets/`, `books/`, `repeats.csv`, `seeds.csv`, `near.csv`), so the tools below still read it.
@@ -73,8 +77,8 @@ make all
 
 ## Gallery data and website
 The gallery website is its own repo, [sjonabok/sjonabok.github.io](https://github.com/sjonabok/sjonabok.github.io),
-published at <https://sjonabok.github.io/>. It has this repo as its `digitiser/` submodule and the
-dataset repos as `data/<id>` submodules, and asks this repo for the gallery data:
+published at <https://sjonabok.github.io/>. It has this repo as its `digitiser/` submodule and
+sjonabok/data as its `data/` submodule, and asks this repo for the gallery data:
 
 ```
 make gallery-data      # measure each pattern, draw PNGs in the HI palette (gallery/patterns/)

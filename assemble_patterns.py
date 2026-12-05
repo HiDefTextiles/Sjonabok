@@ -3,8 +3,9 @@
 
 The dataset repositories (sjonabok/data-<id>) are the
 canonical home of every chart. They are git submodules of this repository
-under data/<id>; fetch them with `git submodule update --init` (not
---recursive: each dataset repo has this repository as its own submodule). The tools here still read one flat folder, patterns/, so this
+under data/<id>, pinned together by the submodule data/ (sjonabok/data);
+fetch them with `make data` (not --recursive: each dataset repo has this
+repository as its own submodule). The tools here still read one flat folder, patterns/, so this
 script copies the charts into it. patterns/ is git-ignored and rebuilt by
 `make patterns`; never edit it by hand, commit to the dataset repo instead.
 
@@ -102,7 +103,7 @@ class PatternsAssembler:
         self.repos = [DatasetRepo(p) for p in sorted(data_dir.iterdir()) if p.is_dir()] if data_dir.is_dir() else []
         missing = [r.id for r in self.repos if not r.checked_out]
         if missing:
-            sys.exit(f"not checked out: {', '.join(missing)}\nrun: git submodule update --init")
+            sys.exit(f"not checked out: {', '.join(missing)}\nrun: make data")
         if not self.repos:
             sys.exit(f"no dataset repositories under {data_dir}")
 

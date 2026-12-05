@@ -76,7 +76,7 @@ class BookDatasets:
     def __init__(self, data=DATA):
         paths = sorted(p.parent.parent for p in Path(data).glob("*/books/charts.csv"))
         if not paths:
-            raise SystemExit(f"no dataset repositories in {data}: run `git submodule update --init`")
+            raise SystemExit(f"no dataset repositories in {data}: run `make data`")
         self.sets = [d for d in map(BookDataset, paths) if d.is_book]
         self.by_chart = {r["name"]: d for d in self.sets for r in d.charts.rows}
 
