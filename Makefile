@@ -1,5 +1,6 @@
 # Define directories and file patterns
-# data/<id> are the dataset repositories (git submodules), the canonical home
+# data/ is the submodule sjonabok/data, which pins every dataset repository
+# (sjonabok/data-<id>) as its own submodule at data/<id>: the canonical home
 # of every chart. patterns/ is a git-ignored working copy assembled from them
 # by `make patterns`; commit chart changes to the dataset repo, not here.
 DATA_DIR = data
@@ -26,12 +27,18 @@ DATA_FILES = $(wildcard $(DATA_DIR)/*/books/charts.csv $(DATA_DIR)/*/patterns/bo
 
 patterns: $(PATTERNS_STAMP)
 
+# make data : fetch sjonabok/data and the dataset repos in it (two levels, never
+#             --recursive: each dataset repo has this repository as a submodule)
+data:
+	git submodule update --init data
+	git -C data submodule update --init
+
 $(PATTERNS_STAMP): assemble_patterns.py $(DATA_FILES)
-	@test -f $(DATA_DIR)/thjms1105/books/charts.csv || git submodule update --init
+	@test -f $(DATA_DIR)/thjms1105/books/charts.csv || "$(MAKE)" data
 	python3 assemble_patterns.py $(DATA_DIR) $(PARENT_DIR)
 	touch $@
 
-.PHONY: patterns
+.PHONY: patterns data
 
 init:
 	mkdir -p $(TXT_DIR)
