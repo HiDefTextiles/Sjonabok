@@ -170,6 +170,30 @@ overview-layout: $(GALLERY_DATA)
 	python3 $(GALLERY)/scripts/pack_overview.py motifs $(GALLERY)/patterns/overview-motif-items.csv $(GALLERY)/layout/motifs.csv --time $(PACK_TIME) --rainbow 1
 	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
 
+# make poster : the band sheet set as a print-ready poster for a frame with a
+#               white card mount (vector PDF per format, PNG preview, framed
+#               mock-up) -> gallery/patterns/poster/. Formats (poster_bands.py):
+#               rodalm-a1 = A1 sheet for IKEA RÖDALM 61x91 with its own mount
+#               (opening 49x69 cm); a2 = A2 sheet for a mount cut to 40x56.3 cm;
+#               50x70 = 50x70 cm print for RÖDALM's own mount. Needs reportlab,
+#               and fonttools + brotli for Jost from the site (else Helvetica);
+#               pdftoppm (poppler) for the PNGs.
+POSTER_DIR = $(GALLERY)/patterns/poster
+POSTER_FORMATS ?= rodalm-a1 a2
+POSTER_DPI ?= 60
+JOST ?= $(SITE)/styles/jost/jost-latin-wght-normal.woff2
+
+poster: $(PATTERNS_STAMP) $(GALLERY)/scripts/poster_bands.py $(GALLERY)/scripts/poster_mockup.py
+	python3 $(GALLERY)/scripts/poster_bands.py $(MIN_DIR) $(POSTER_DIR) --extra $(COLOUR_DIR) \
+		$(foreach f,$(POSTER_FORMATS),--format $(f)) --font $(JOST)
+	for f in $(POSTER_FORMATS); do \
+		pdftoppm -r $(POSTER_DPI) -png -singlefile $(POSTER_DIR)/poster-bands-$$f.pdf $(POSTER_DIR)/poster-bands-$$f; \
+		python3 $(GALLERY)/scripts/poster_mockup.py $(POSTER_DIR)/poster-bands-$$f.png $$f \
+			$(POSTER_DIR)/poster-bands-$$f-framed.png --dpi $(POSTER_DPI); \
+	done
+
+.PHONY: poster
+
 gallery-clean:
 	rm -rf $(GALLERY)/patterns $(COUNTS)
 
