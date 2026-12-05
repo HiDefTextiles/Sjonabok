@@ -21,7 +21,7 @@ Output (all generated, not committed):
     <out>/txt/<id>.txt         copy of the matrix (download and zoom view)
     <out>/overview-bands.png   every repeating band on one sheet, coloured by source
     <out>/overview-motifs.png  motifs, rosettes and bands that do not repeat
-    <out>/overview-*-items.csv sizes on each sheet (input for pack_overview.py)
+    <out>/overview-*-items.csv sizes on each sheet (input for the layout search in sjonabok/posters)
     <out>/overview-alphabets-<region>.png  whole alphabet sheets of one region
                                (gallery/regions.csv), coloured by source
 
@@ -741,7 +741,7 @@ class Gallery:
         columns, and
         everything else (motifs, rosettes, bands that do not repeat). Each
         source in order, manuscript 1 at the top. Layouts made
-        by pack_overview.py (Gurobi) are used when they match the charts.
+        by the layout search in sjonabok/posters (Gurobi) are used when they match the charts.
         Only the Icelandic manuscripts: the sheets map Íslensk sjónabók."""
         own = [p for p in self.patterns if p.source not in BOOKS and not p.alphabet]
         bands = BandColumns(BAND_COLUMNS, BAND_LENGTH).add_all([p for p in own if p.is_band()])
@@ -772,7 +772,7 @@ BAND_COLUMNS = 8          # columns on the band sheet
 BAND_LENGTH = 116         # cells of each band shown (the widest chart)
 MOTIF_SHEET_WIDTH = BAND_COLUMNS * (BAND_LENGTH + 3) - 3   # same width as the band sheet
 ALPHABET_SHEET_WIDTH = 480   # cells; about four alphabet sheets side by side
-# Layouts optimised by pack_overview.py (Gurobi) from <out>/overview-*-items.csv.
+# Layouts optimised in sjonabok/posters (pack_overview.py, Gurobi) from <out>/overview-*-items.csv.
 # Used when they list exactly the charts on the sheet; otherwise a simple
 # packing is used, so the build never needs Gurobi.
 LAYOUT_DIR = Path(__file__).resolve().parents[1] / "layout"
@@ -797,7 +797,7 @@ class Sheet:
     """Charts of every source on one sheet, 1 px per cell, sources in order
     (manuscript 1 at the top) so that colour changes run across the sheet;
     the last charts of a source may drop into gaps beside the next one.
-    A layout file from pack_overview.py (Gurobi) replaces the simple
+    A layout file from sjonabok/posters (Gurobi) replaces the simple
     packing when it lists exactly these charts."""
 
     def __init__(self, width, gap=3):
