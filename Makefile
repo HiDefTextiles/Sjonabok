@@ -161,19 +161,13 @@ SCANS ?= books/scans
 reading-examples:
 	python3 $(GALLERY)/scripts/reading_examples.py $(SCANS) $(SITE)/img/reading
 
-# make overview-layout : optimise the two overview sheets (bands: Gurobi, needs
-#                        gurobipy and a licence; motifs: local search, --time as long as you like);
-#                        commit gallery/layout/*.csv
-PACK_TIME = 600
-overview-layout: $(GALLERY_DATA)
-	python3 $(GALLERY)/scripts/pack_overview.py bands  $(GALLERY)/patterns/overview-band-items.csv  $(GALLERY)/layout/bands.csv  --time $(PACK_TIME)
-	python3 $(GALLERY)/scripts/pack_overview.py motifs $(GALLERY)/patterns/overview-motif-items.csv $(GALLERY)/layout/motifs.csv --time $(PACK_TIME) --rainbow 1
-	python3 $(GALLERY)/scripts/build_gallery.py $(MIN_DIR) $(GALLERY)/patterns --extra $(BOOKS_DIR) --extra $(COLOUR_DIR) --alphabets $(ALPHABET_DIR)
+# The overview layouts (gallery/layout/*.csv) are optimised in the private
+# repository sjonabok/posters (`make layout` there, Gurobi); commit them here.
 
 gallery-clean:
 	rm -rf $(GALLERY)/patterns $(COUNTS)
 
-.PHONY: counts gallery-data gallery-clean symmetry-examples reading-examples overview-layout
+.PHONY: counts gallery-data gallery-clean symmetry-examples reading-examples
 
 # ── Manuscript map (gallery/map/, R) ─────────────────────────────────────────
 # make motifs : pick a signature motif per manuscript from patterns/min

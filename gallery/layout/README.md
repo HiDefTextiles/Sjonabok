@@ -15,4 +15,6 @@ overlap), the build falls back to a simple packing.
   minimises height with a pull towards rainbow order (--rainbow), then
   spreads the white evenly.
 
-    make overview-layout
+They are made in the private repository sjonabok/posters (`make layout`,
+scripts/pack_overview.py), which writes them into this folder of its
+digitiser submodule; commit them here through a pull request.
