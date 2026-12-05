@@ -281,7 +281,12 @@ class Pattern:
             self.measure_band(t)
         elif self.kind == "vertical band":
             self.measure_band(t.T, vertical=True)
-        else:
+        if self.kind in BAND_KINDS and not self.repeats():
+            # a band repeats by definition: a long or tall chart that never
+            # repeats (a stem, a row of letters, a one-off strip) is a motif
+            self.kind, self.repeat = "motif", None
+            self.frieze = self.period = None
+        if self.kind not in BAND_KINDS:
             self.measure_motif(t)
         if self.kind == "motif" and self.point == "D4" and 0.8 <= w / h <= 1.25:
             self.kind = "rosette"
@@ -492,19 +497,15 @@ class Pattern:
         Image.fromarray(self.rgba(FULL_ZOOM), "RGBA").save(out / "png" / f"{self.id}.png", optimize=True)
         shutil.copyfile(self.path, out / "txt" / f"{self.id}.txt")
 
-    BAND_MIN_WIDTH = 100   # cells; a border that spans the page is a band even if it never repeats exactly
 
     def repeats(self):
         return bool(self.unit_row) or (self.repeat is not None and self.repeat.status in ("ok", "check"))
 
     def is_band(self):
-        """A band on the overview: a border, edging or vertical band that
-        repeats (a stored unit, or a repeat found in the chart), or a border
-        or edging drawn across the whole page. Short pieces cut from a band
-        row (a fox, letters) and one-off vertical ornaments are motifs."""
-        if self.kind not in ("border", "edging", "vertical band"):
-            return False
-        return self.repeats() or (self.kind != "vertical band" and self.trim.shape[1] >= self.BAND_MIN_WIDTH)
+        """A band on the overview: a border, edging or vertical band. These
+        all repeat (a stored unit, or a repeat found in the chart): measure
+        makes any band shape that does not repeat a motif."""
+        return self.kind in BAND_KINDS
 
     def band_unit(self):
         """One repeat of the band laid flat, or the whole band if it does
@@ -769,6 +770,7 @@ class Gallery:
 
 
 BAND_COLUMNS = 8          # columns on the band sheet
+BAND_KINDS = ("border", "edging", "vertical band")   # these repeat; a band shape that does not is a motif
 BAND_LENGTH = 116         # cells of each band shown (the widest chart)
 MOTIF_SHEET_WIDTH = BAND_COLUMNS * (BAND_LENGTH + 3) - 3   # same width as the band sheet
 ALPHABET_SHEET_WIDTH = 480   # cells; about four alphabet sheets side by side
