@@ -283,8 +283,9 @@ class Poster:
 
     DESIGN_WIDTH = 490.0
 
-    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7):
-        self.bands, self.ms, self.fonts = bands, manuscripts, fonts
+    def __init__(self, bands, manuscripts, fonts, band_gap=3, column_gap=7, multi="neighbours"):
+        self.bands, self.ms, self.fonts, self.multi = bands, manuscripts, fonts, multi
+        self.turn = {}
         self.band_gap, self.column_gap = band_gap, column_gap
 
     # layout in window mm, origin at the window's lower-left corner
@@ -335,6 +336,7 @@ class Poster:
 
     def draw(self, fmt, path):
         L = self.layout(fmt)
+        self.turn = {}
         c = Canvas(str(path), pagesize=(fmt.paper[0] * mm, fmt.paper[1] * mm))
         c.setTitle("Sjónabók: every band in ten Icelandic pattern manuscripts")
         c.setAuthor("Helga Ingimundardóttir, Háskóli Íslands (HiDef Textiles)")
@@ -381,7 +383,8 @@ class Poster:
             x_col = L["x0"] + ci * (length + self.column_gap) * cell
             for band, y in placed:
                 base = HexColor(self.ms.color(band.source))
-                shades = self.shades(band.strip, base)
+                shades = (self.neighbours(band.strip, self.ms.rank(band.source)) if self.multi == "neighbours"
+                          else self.shades(band.strip, base))
                 for r, row in enumerate(band.strip):
                     y_mm = L["y_top"] - (y + r + 1) * cell
                     x = 0
@@ -396,6 +399,21 @@ class Poster:
                             c.rect(x_col + x * cell, y_mm - (0.04 * cell if below else 0),
                                    (x1 - x) * cell, cell * (1.04 if below else 1), stroke=0, fill=1)
                         x = x1
+
+    def neighbours(self, strip, no):
+        """Charts with several kinds of mark: the most used mark in the
+        manuscript's own colour (so the band reads as its manuscript), the
+        other marks in the colours of the manuscripts two places above and
+        below (wrapping round from 1 to 10). Bands take turns at which side
+        comes first, so about as many borrow from above as from below."""
+        marks = [v for v in np.unique(strip) if v]
+        order = sorted(marks, key=lambda v: (-np.sum(strip == v), v))
+        if len(order) > 1:
+            self.turn[no] = self.turn.get(no, 0) + 1
+        side = -1 if self.turn.get(no, 0) % 2 else 1
+        steps = [0, 2 * side, -2 * side, 4 * side, -4 * side, 5]
+        n = len(self.ms.rows)
+        return {v: HexColor(RAINBOW[(no - 1 + steps[i]) % n]) for i, v in enumerate(order)}
 
     @staticmethod
     def shades(strip, base):
@@ -455,7 +473,8 @@ class Poster:
         caption = ("Every band that repeats in the ten Icelandic manuscripts of Íslensk sjónabók: "
                    f"borders, edgings and upright bands laid flat, each repeated to {self.bands.length} stitches. "
                    "One colour per manuscript, numbered in time order from the top, so the colour changes run "
-                   "across the columns. Charts that mix kinds of stitch are shown in shades of their colour.")
+                   "across the columns. " + ("In bands with several kinds of stitch the main stitch keeps its colour and the others borrow the colours two manuscripts above and below."
+                   if self.multi == "neighbours" else "Charts that mix kinds of stitch are shown in shades of their colour."))
         cy = self.paragraph(c, x0, cy, width, caption, self.fonts["regular"], 4.4 * k, 6.4 * k)
         credit = ("Originals: Þjóðminjasafn Íslands and Nationalmuseet, Copenhagen (public domain), published in "
                   "Íslensk sjónabók (Heimilisiðnaðarfélag Íslands, Listaháskóli Íslands, Þjóðminjasafn Íslands, 2009). "
@@ -495,6 +514,9 @@ def main():
     ap.add_argument("--extra", action="append", default=[], help="more chart folders (patterns/colour)")
     ap.add_argument("--format", action="append", choices=sorted(FORMATS), help="paper and mount (repeatable)")
     ap.add_argument("--length", type=int, default=bg.BAND_LENGTH, help="cells of each band shown")
+    ap.add_argument("--multi", choices=["neighbours", "shades"], default="neighbours",
+                    help="colours for charts with several kinds of mark")
+    ap.add_argument("--suffix", default="", help="added to the file names")
     ap.add_argument("--font", help="Jost variable WOFF2 (the site's styles/jost/jost-latin-wght-normal.woff2)")
     args = ap.parse_args()
     out = Path(args.out_dir)
@@ -502,9 +524,9 @@ def main():
     ms = Manuscripts()
     bands = BandSet(args.txt_dir, args.extra, args.length, ms)
     fonts = Fonts(args.font, out / "fonts")
-    poster = Poster(bands, ms, fonts)
+    poster = Poster(bands, ms, fonts, multi=args.multi)
     for name in args.format or ["rodalm-a1", "a2"]:
-        poster.draw(FORMATS[name], out / f"poster-bands-{name}.pdf")
+        poster.draw(FORMATS[name], out / f"poster-bands-{name}{args.suffix}.pdf")
 
 
 if __name__ == "__main__":
